@@ -28,6 +28,7 @@ async function compte(){
   NUAGE=supabase.createClient(ADRESSE,CLE,{auth:{flowType:'pkce'}});
   JOUEUR=(await NUAGE.auth.getSession()).data.session?.user.id||null;
   NUAGE.auth.onAuthStateChange((_,s)=>{JOUEUR=s?.user.id||null});
+  if(/[?&#]error=/.test(location.href)){toast('La connexion Google a échoué. Votre partie reste sur cet appareil.');history.replaceState(null,'',location.pathname)}
   if(JOUEUR)await retour();ui();
   setInterval(()=>{if(speed)envoyer()},30000);document.addEventListener('visibilitychange',()=>{if(document.hidden)envoyer()});
 }
