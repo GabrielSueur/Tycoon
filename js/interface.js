@@ -43,7 +43,7 @@ const needsBar=()=>`<div class="needs"><div class="need ok"><span>${ico('energy'
 const short=w=>w.startsWith('Pas encore');
 function sheet(){
   if(film())return`<div class="acts">${speed?'':'<button class="go" data-v="1">Reprendre</button>'}<button data-a="skip">Passer</button></div>`;
-  if(CHOIX)return choixPartie();
+  if(CHOIX)return choixPartie();if(PAGE)return pageConnexion();
   if(S.rained&&!S.chap)return`<h2>La première pluie</h2><p>Chapitre 1 terminé. ${esc(S.name)} vit par elle-même : l'herbe pousse partout et ne jaunit plus.</p><div class="more end">${[[gents(),S.pop],['Enfants',S.kids.length],['Bâtiments',S.b.length],['Arbres',leaves()],['Jours',(S.clock/DAY.len|0)+1],['Vivante',f0(LV.all)+' %']].map(([n,v])=>`<span><small>${esc(n)}</small><b>${v}</b></span>`).join('')}</div><div class="acts"><button class="go" data-a="on">Continuer à jouer</button></div>`;
   if(naming==='gent')return`<h2>Le nom du peuple</h2><p>Comment s'appelle un habitant ${esc(ofPlanet())} ? Le pluriel est ajouté tout seul.</p><input id="pgent" maxlength="16" value="${esc(gent())}" aria-label="Nom d'un habitant"><div class="acts"><button class="go" data-a="people">Valider</button></div>`;
   if(naming)return`<h2>Bienvenue sur votre planète</h2><p>Elle est morte et déserte. Vos robots vont la préparer pour les premiers colons. Comment s'appelle-t-elle ?</p><input id="pname" maxlength="16" value="Ocra" aria-label="Nom de la planète"><p>Et son peuple ?</p><input id="pgent" maxlength="16" value="${esc(demonym('Ocra'))}" aria-label="Nom d'un habitant"><div class="acts"><button class="go" data-a="name">Commencer</button></div>${boutonCompte()}`;
@@ -106,7 +106,7 @@ document.addEventListener('click',e=>{hold=false;const b=e.target.closest('butto
   if(b.id==='res')more=!more;else if(d.v)speed=naming?0:+d.v;else if(d.fam)fam=d.fam;else if(b.id==='goal'){if(S.goal===6)ACT.ship()}else if(d.buy){const v=buyCost(d.buy),ok=S.money>=v;if(ok){S.money-=v;S[d.buy]+=20;S.mk[d.buy]++}const now=deal={k:d.buy,ok};setTimeout(()=>{if(deal===now){deal=null;ui()}},700)}else if(d.keep)S.keep[d.keep]=KEEP[(KEEP.indexOf(S.keep[d.keep])+1)%4];else if(d.build)startPlace(d.build);else if(d.a)ACT[d.a]();else return;
   ui();save()});
 const roadAt=(px,py)=>{const[u,v]=toSpot(px,py),x=Math.floor(u),y=Math.floor(v),i=u-x,j=v-y;return[[j,seg(node(x,y),node(x+1,y))],[1-j,seg(node(x,y+1),node(x+1,y+1))],[i,seg(node(x,y),node(x,y+1))],[1-i,seg(node(x+1,y),node(x+1,y+1))]].filter(q=>q[0]<.22&&R.has(q[1])).sort((a,b)=>a[0]-b[0])[0]?.[1]};
-function tap(px,py){if(naming||space||film())return;const[x,y]=toWorld(px,py);if(!inside(x,y)&&!isBase(x,y)){if(!mode)quit();return ui()}
+function tap(px,py){if(naming||PAGE||space||film())return;const[x,y]=toWorld(px,py);if(!inside(x,y)&&!isBase(x,y)){if(!mode)quit();return ui()}
   if(mode==='place'){ghost.x=x;ghost.y=y}
   else if(mode==='road'){const n=toSpot(px,py).map(v=>Math.max(0,Math.min(N,Math.round(v))));let k=node(...n);if(core(...n))k=node(n[0],py<(P(n[0],n[1])[1]-cam.y)*cam.z+midY?BY:BY+2);if(!onMap(nx_(k),ny_(k)))return ui();if(ra===null||path){ra=k;path=null}else if(k!==ra){rb=k;path=segs(way([[ra,0]],n=>n===k?0:undefined,paved)||[])}}
   else{quit();const near=(o,h)=>{const[a,b]=P(o.x+.5,o.y+.5,h);return Math.hypot((a-cam.x)*cam.z+W/2-px,(b-cam.y)*cam.z+midY-py)};
