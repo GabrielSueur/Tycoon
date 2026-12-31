@@ -19,3 +19,4 @@ function start(d){
   addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){speed=0;save();ui()}});
 }
 start({});
+compte().catch(()=>{}); // hors connexion : on joue avec la sauvegarde locale

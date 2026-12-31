@@ -32,6 +32,8 @@ Tout est en français, y compris les réponses à l'utilisateur : simples, court
 - Les fichiers `js/` partagent les mêmes variables et se chargent dans l'ordre de `index.html` : ne pas donner deux fois le même nom.
 - `index.html?vitrine` : ville de démonstration au maximum, avec sa propre sauvegarde.
 - `tests/robot.html` : robot joueur. Dans la console : `go(5, 95)` joue 95 minutes, `seul(2, 24, 40)` teste une partie où l'on ne construit plus. `bad` doit être vide et `lost` à 0.
+- Jeu en ligne : https://gabrielsueur.github.io/Tycoon/ (branche `main`, publiée toute seule après chaque merge).
+- `gh` est installé dans `~/.local/bin`.
 - `supabase/migrations/` : structure de la base.
 
 Pas d'étape de construction : `python3 -m http.server` suffit pour jouer en local.
@@ -39,5 +41,5 @@ Pas d'étape de construction : `python3 -m http.server` suffit pour jouer en loc
 ## Sauvegarde
 
 - Locale : `localStorage`, clé `eclore-2`. Tout nouveau champ de `S` a une valeur par défaut dans `fresh()`, pour que les anciennes parties continuent.
-- En ligne : Supabase, connexion Google. Une ligne par joueur dans `parties`, lisible et modifiable par lui seul (RLS). Le jeu doit rester jouable sans compte et hors connexion.
+- En ligne : Supabase (projet `eclore`, `kdmohhajqzsxvrlysijj`), connexion Google, code dans `js/compte.js`. Deux parties différentes : on demande au joueur, on n'écrase jamais sans son choix. `tests/compte.js` vérifie ces règles. Une ligne par joueur dans `parties`, lisible et modifiable par lui seul (RLS). Le jeu doit rester jouable sans compte et hors connexion.
 - Seules l'adresse du projet et la clé publique Supabase peuvent être dans le code. Jamais la clé `service_role`, un mot de passe ou un secret Google.
