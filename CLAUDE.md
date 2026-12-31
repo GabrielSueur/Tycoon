@@ -1,0 +1,43 @@
+# Éclore
+
+Jeu de construction isométrique, pensé pour téléphone à la verticale : rendre une planète morte vivante.
+Tout est en français, y compris les réponses à l'utilisateur : simples, courtes, sans jargon.
+
+## Règles de travail (demandées par l'utilisateur)
+
+- **Discuter avant de créer.** Une nouvelle idée de jeu se discute ; on crée après son feu vert. Une demande directe (« je veut que… », « enlève… ») vaut feu vert.
+- **Commit, push et merge à chaque changement.** Une branche par changement, une pull request, puis merge dans `main` une fois testé. Ne jamais laisser de travail non poussé.
+- **Claude gère tout dans GitHub et Supabase** (connecteur MCP Supabase pour la base, les règles d'accès et les migrations).
+- **Si l'utilisateur doit faire quelque chose lui-même, le guider clic par clic** : une étape par ligne, le nom exact du bouton, le lien direct. Lui seul saisit ses mots de passe, clés et codes.
+- **Ponytail est toujours actif** : le code le plus simple qui marche en entier. Plugin déclaré dans `.claude/settings.json`, règles dans `.claude/rules/ponytail.md`. Il guide la façon de coder ; les décisions de jeu ci-dessous restent prioritaires.
+- **Langages et organisation libres** : plus de contrainte de fichier unique. Garder le projet clair.
+- **Tout doit rester jouable sur GitHub Pages** : vérifier la page en ligne après chaque merge.
+- Tester une partie complète, une partie laissée seule et une ancienne sauvegarde avant de merger un changement de règles.
+
+## Le jeu : décisions à respecter
+
+- Jamais de partie perdue ; temps réel avec pause ; équilibré.
+- Les habitants sont les personnages principaux ; les robots sont secondaires. Combinaisons pâles, visière fermée tant que l'air est mauvais.
+- Ne jamais écrire « colon » ni « colonie » à l'écran : dire « habitants » ou le nom du peuple (Ocriens), « hameau », « ville ». `say()` le remplace automatiquement.
+- Tout ce qui monte, baisse ou se vend doit se voir à l'écran. Pas d'argent invisible.
+- Écran léger : barre du haut sur une ligne, détail au toucher. Fiches des bâtiments : quelques mots au plus, puis icône + chiffre, amélioration « 8 → 14 ». La fiche des habitants reste en phrases.
+- Besoins en vert ou rouge (« 450/36 »), sans conseil ni durée estimée.
+- Sol, dessous de la planète, globe et ciel gardent des couleurs accordées.
+- Chapitres : 1 hameau → première pluie (fait) ; 2 village → première naissance ; 3 ville ; 4 mégapole. Le terrain grandit à chaque chapitre.
+
+## Organisation
+
+- `index.html`, `css/style.css`
+- `js/reglages.js` : tout l'équilibrage. Les autres fichiers de `js/` sont rangés par sujet ; `js/dessin/` contient l'affichage.
+- Les fichiers `js/` partagent les mêmes variables et se chargent dans l'ordre de `index.html` : ne pas donner deux fois le même nom.
+- `index.html?vitrine` : ville de démonstration au maximum, avec sa propre sauvegarde.
+- `tests/robot.html` : robot joueur. Dans la console : `go(5, 95)` joue 95 minutes, `seul(2, 24, 40)` teste une partie où l'on ne construit plus. `bad` doit être vide et `lost` à 0.
+- `supabase/migrations/` : structure de la base.
+
+Pas d'étape de construction : `python3 -m http.server` suffit pour jouer en local.
+
+## Sauvegarde
+
+- Locale : `localStorage`, clé `eclore-2`. Tout nouveau champ de `S` a une valeur par défaut dans `fresh()`, pour que les anciennes parties continuent.
+- En ligne : Supabase, connexion Google. Une ligne par joueur dans `parties`, lisible et modifiable par lui seul (RLS). Le jeu doit rester jouable sans compte et hors connexion.
+- Seules l'adresse du projet et la clé publique Supabase peuvent être dans le code. Jamais la clé `service_role`, un mot de passe ou un secret Google.

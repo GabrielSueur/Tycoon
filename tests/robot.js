@@ -1,0 +1,35 @@
+// Robot joueur : go(graine, minutes) joue une partie ; seul(graine, minutes, attente) teste une partie laissée seule
+Storage.prototype.setItem=()=>{};window.neuf=typeof bill==='function';
+window.go=(seed,T)=>{S=fresh(seed);S.name='Ocra';naming=false;relink();makeMap();quit();staff();F=flow();gacc=0;FX=[];FLY=[];SCENE=null;FOLLOW=null;const ev={},kinds=[],cnt=t=>S.b.filter(b=>b.t===t).length;let bad=[],lost=0,pop=0,wr=0;
+const PR=t=>typeof priceOf==='function'?priceOf(t):B[t],BC=k=>typeof buyCost==='function'?buyCost(k):20*TRADE[k].buy;let now=0;const buys=[],wants=[],note=ok=>wants.push([now,ok]);
+const add=t=>{const d=PR(t);if(!shut(d)){const z=S.b.length,k=can(d)&&S.metal>=(d.metal||0)+15;note(k)}if(shut(d)||S.metal<(d.metal||0)+15||!can(d))return false;const m=S.b.filter(b=>b.t==='module')[1];t==='school'&&m?look(m.x,m.y):look(9.5,9.5);startPlace(t);if(neuf){if(stop()){quit();return false}const q=S.metal,n=plot().n;ACT.place();buys.push(now);if(Math.abs(q-S.metal-d.metal-n)>1e-6)bad.push('prix '+t);if(!linked(S.b.at(-1)))bad.push('non relié '+t);return true}
+ if(why(t,ghost.x,ghost.y)){quit();return false}const p=route([ghost.x,ghost.y],(x,y)=>isBase(x,y)||L.has(key(x,y)));if(!p||S.metal<d.metal+HOOK+roadCost(p)){quit();return false}ACT.place();if(sel)ACT.link();quit();return true};
+const up=f=>{const b=S.b.filter(b=>f(b)&&!b.site&&b.l<maxL(b)&&linked(b)).sort((a,b)=>a.l-b.l)[0];if(!b||sites().length>=SITES||!can(upCost(b)))return false;sel=b;ACT.up();buys.push(now);quit();return true};
+const seq=['solar','mine','kiln','solar','drill','green','solar','module','mine','solar','kiln','shop','battery','solar'];
+const act=()=>{F=flow();if(S.loot.length)pick(S.loot[0]);if(S.ev?.k==='wreck'&&S.ev.t>10&&!S.ev.go){wr++;wr%2?ACT.mend():ACT.host()}if(typeof callRain==='function'&&!S.rained&&LV.all>=RAINY&&tower())callRain();if(S.rained&&!S.chap&&!film())ACT.on();if(canFly()){ACT.fly();return}
+ const i=seq.findIndex((t,i)=>cnt(t)<seq.slice(0,i+1).filter(q=>q===t).length);
+ if(F.prod<F.use+3&&S.clock%180<112&&!dust()||F.prod<F.use*.8&&!dust())return add('solar')||up(b=>b.t==='solar');
+ if(S.pop&&F.water<.2)return add('drill')||up(b=>b.t==='drill');if(S.pop&&F.food<.2)return add('green')||up(b=>b.t==='green');
+ if(i>=0&&!(B[seq[i]].late&&!S.landed))return add(seq[i]);if(!S.landed)return;
+ if(S.keep.metal<0){S.keep.metal=200;S.keep.glass=200}
+ if(F.home<S.pop+4)return up(b=>b.t==='module')||add('module');
+ if(cnt('mine')<3&&add('mine'))return;if(cnt('battery')<3&&add('battery'))return;
+ if(S.era){for(const t of['park','school','clinic','station'])if(!cnt(t)&&add(t))return;if(up(b=>b.t==='school'))return;if(up(b=>b.t==='module'&&b.l===3))return}
+ if(S.goal>=11){if(cnt('heater')<6&&add('heater'))return;if(cnt('oxygen')<3&&add('oxygen'))return;if(cnt('nursery')<10&&add('nursery'))return;up(b=>['heater','nursery','module','oxygen','mine'].includes(b.t))}
+ if(S.money>600){for(const k of['metal','glass'])if(S[k]<200&&S.money>600&&(!S.mk||S.mk[k]<4)){S.money-=BC(k);S[k]+=20;if(S.mk)S.mk[k]++}}};
+let next=0,pe=null;const stk=[];for(let t=0;t<T*60;t+=.1){now=t;tick(.1);if(t%60<.1)stk.push([S.metal|0,S.glass|0,S.money|0]);if(t>=next){act();next=t+(window.CAD||1.5)}const m=(t/60).toFixed(1);if(S.ev!==pe){if(S.ev)kinds.push(S.ev.k);pe=S.ev}if(S.landed)ev.navette??=m;if(S.b.some(b=>b.t==='station'))ev.station??=m;if(S.rained)ev.pluie??=m;if(S.free)ev.casque??=m+' (air '+S.air.toFixed(0)+')';if(t%600<.1&&t)ev['v'+m]=LV.all.toFixed(0)+'%/'+LV.green.toFixed(0);if(S.goal>=14)ev.etape1??=m;if(S.era)ev.hameau??=m;if(S.goal>=23)ev.v50??=m;if(S.goal>=GOALS.length)ev.fin??=m;if(S.pop<pop)lost++;pop=S.pop;if(![S.metal,S.glass,S.money,S.water,S.food].every(v=>isFinite(v)&&v>=-1e-6)||S.folk.some(f=>!isFinite(f.x)||!isFinite(f.y))||S.bots.some(o=>o.pts&&!isFinite(where(o)[0])))bad.push(m)}
+const part=(a,b)=>{const n=buys.filter(t=>t>=a*60&&t<b*60).length,w=wants.filter(w=>w[0]>=a*60&&w[0]<b*60),st=stk.slice(a,b),m=i=>Math.round(st.reduce((s,q)=>s+q[i],0)/st.length);return`${a}-${b}min: 1 achat/${Math.round((b-a)*60/Math.max(1,n))}s, attente ${Math.round(100*w.filter(w=>!w[1]).length/Math.max(1,w.length))}%, stock ${m(0)}/${m(1)}, ${m(2)}€`};
+return JSON.stringify({eco:[part(0,5),part(5,15),part(15,25),part(25,40),part(40,T)],seed,...ev,goal:S.goal,all:LV.all.toFixed(0),pop:S.pop,bats:S.b.length,lost,bad:[...new Set(bad)].slice(0,5),ev:kinds.join(' ')})};
+// mesure : temps JS seul, puis nombre d'ordres de dessin par image
+window.mesure=(clock,z)=>{S.ev=null;SCENE=null;FOLLOW=null;S.clock=clock;speed=1;quit();look(9.5,9.5);cam.z=z;F=flow();const step=i=>{if(neuf)AT+=.016;frame(i/60)};for(let i=0;i<30;i++)step(i);const q=performance.now();for(let i=30;i<150;i++)step(i);const js=(performance.now()-q)/120;
+ let n=0;const pr=CanvasRenderingContext2D.prototype,sv={};for(const k of['fill','stroke','drawImage','fillRect','clip','fillText','strokeText']){sv[k]=pr[k];pr[k]=function(...a){n++;return sv[k].apply(this,a)}}for(let i=150;i<210;i++)step(i);for(const k in sv)pr[k]=sv[k];speed=0;return js.toFixed(2)+' ms, '+Math.round(n/60)+' tracés'};
+
+window.seul=(seed,m,n)=>{RAIN=null;go(seed,m);const o=[];S.b=S.b.filter((b,i,a)=>b.t!=='heater'||a.findIndex(q=>q.t==='heater')===i);let k=0;S.b=S.b.filter(b=>b.t!=='nursery'||++k<=4);relink();staff();for(let i=0;i<=n*60*10;i++){if(i%2400===0)o.push(LV.all.toFixed(1)+'/air'+(S.air|0)+'/h'+(LV.green|0));S.water=Math.max(S.water,60);S.food=Math.max(S.food,60);if(S.ev&&S.ev.k==='wreck')S.ev=null;speed=1;tick(.1);speed=0}return o.join('  ')};
+window.jours=(sur,nb,lv=1)=>{ // réseau simple : consommation connue, surplus de jour donné en % de la consommation
+ S.ev=null;S.next='';S.calm=1e9;S.b=S.b.filter(b=>b.t!=='battery'&&b.t!=='solar');staff();F=flow();const use=F.use;
+ const libre=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(inside(x,y)&&!isBase(x,y)&&!at(x,y))libre.push([x,y]);
+ for(let i=0;i<nb;i++){const[x,y]=libre.pop();S.b.push({t:'battery',x,y,l:lv,on:true,e:0})}
+ let n=0;S.clock=DAY.len*Math.ceil(S.clock/DAY.len)+1;for(const b of S.b)if(!linked(b)){const p=linkPath(b);if(p)pave(p)}while(flow().prod<use*(1+sur)&&n++<200&&libre.length){const[x,y]=libre.pop(),b={t:'solar',x,y,l:1,on:true};S.b.push(b);if(!linked(b)){const p=linkPath(b);if(p)pave(p)}}
+ for(const b of S.b)if(!linked(b)){const p=linkPath(b);if(p)pave(p)}relink();S.clock=DAY.len*Math.ceil(S.clock/DAY.len);F=flow();const o=[];let min=1,panne=0;
+ for(let i=0;i<=DAY.len*3*5;i++){const e=S.b.filter(b=>b.t==='battery').reduce((a,b)=>a+(b.e||0),0);if(i%(30*5)===0)o.push((i/5%DAY.len|0)+':'+Math.round(e));if(F.pw<.99)panne++;S.water=S.food=200;S.ship=null;S.ev=null;speed=1;tick(.2);speed=0}
+ S.clock=DAY.len*9+1;F=flow();return{use:F.use.toFixed(0),prod:F.prod.toFixed(0),cap:360*MULT[lv]*nb,panne:(panne/5).toFixed(0)+'s/540',charge:o.join(' ')}};
