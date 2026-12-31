@@ -72,3 +72,4 @@ input{width:100%;font-size:18px;border:2px solid var(--line);border-radius:14px;
 .end{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.end span{background:#eef6ea;border-radius:12px;padding:6px 10px}.end small{display:block;font-size:13px;color:var(--soft)}.end b{font-size:20px;line-height:1.1}
 [hidden]{display:none!important}
 .acts+.acts{margin-top:8px}
+.compte{overflow-wrap:anywhere}#sheet form+.acts{margin-top:8px}

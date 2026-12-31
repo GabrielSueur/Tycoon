@@ -41,5 +41,5 @@ Pas d'étape de construction : `python3 -m http.server` suffit pour jouer en loc
 ## Sauvegarde
 
 - Locale : `localStorage`, clé `eclore-2`. Tout nouveau champ de `S` a une valeur par défaut dans `fresh()`, pour que les anciennes parties continuent.
-- En ligne : Supabase (projet `eclore`, `kdmohhajqzsxvrlysijj`), connexion Google, code dans `js/compte.js`. Deux parties différentes : on demande au joueur, on n'écrase jamais sans son choix. `tests/compte.js` vérifie ces règles. Une ligne par joueur dans `parties`, lisible et modifiable par lui seul (RLS). Le jeu doit rester jouable sans compte et hors connexion.
+- En ligne : Supabase (projet `eclore`, `kdmohhajqzsxvrlysijj`), connexion par e-mail et mot de passe ou Google, page et code dans `js/compte.js`. Se déconnecter enregistre la partie en ligne puis vide l'appareil, pour changer de compte sans mélanger les parties. Deux parties différentes : on demande au joueur, on n'écrase jamais sans son choix. `tests/compte.js` vérifie ces règles. Une ligne par joueur dans `parties`, lisible et modifiable par lui seul (RLS). Le jeu doit rester jouable sans compte et hors connexion.
 - Seules l'adresse du projet et la clé publique Supabase peuvent être dans le code. Jamais la clé `service_role`, un mot de passe ou un secret Google.
