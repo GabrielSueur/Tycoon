@@ -47,7 +47,7 @@ const short=w=>w.startsWith('Pas encore');
 const people=()=>`<span>${ico('pop')} <b>${S.pop}/${F.home}</b></span><span>Enfants <b>${S.kids.length}</b></span><span>Au travail <b>${F.busy}/${F.jobs}</b></span>`;
 const settings=()=>`<button data-a="gent">Nom du peuple</button><button data-a="wipe" class="bad">${wipe?'Confirmer : tout effacer':'Nouvelle planète'}</button>`;
 function sheet(){
-  if(film())return`<div class="acts">${speed?'':'<button class="go" data-v="1">Reprendre</button>'}<button data-a="skip">Passer</button></div>`;
+  if(film())return`<div class="acts"><button data-a="skip">Passer</button></div>`;
   if(CHOIX)return choixPartie();if(PAGE)return pageConnexion();
   if(S.rained&&!S.chap)return`<h2>La première pluie</h2><p>Chapitre 1 terminé. ${esc(S.name)} vit par elle-même : l'herbe pousse partout et ne jaunit plus.</p><div class="more end">${[[gents(),S.pop],['Enfants',S.kids.length],['Bâtiments',S.b.length],['Arbres',leaves()],['Jours',(S.clock/DAY.len|0)+1],['Vivante',f0(LV.all)+' %']].map(([n,v])=>`<span><small>${esc(n)}</small><b>${v}</b></span>`).join('')}</div><div class="acts"><button class="go" data-a="on">Continuer à jouer</button></div>`;
   if(naming==='gent')return`<h2>Le nom du peuple</h2><p>Comment s'appelle un habitant ${esc(ofPlanet())} ? Le pluriel est ajouté tout seul.</p><input id="pgent" maxlength="16" value="${esc(gent())}" aria-label="Nom d'un habitant"><div class="acts"><button class="go" data-a="people">Valider</button></div>`;
@@ -77,7 +77,6 @@ function ui(){
   if(g){const[a,b]=g[1]();html('goal',`<span>${g[0]}${b>1?` (${Math.min(a,b)}/${b})`:''}</span><b>${prize(g[2])}</b>`)}else html('goal',`<span>${S.goal>CHAP1?`La place du village est terminée !`:`Chapitre 1 terminé. ${esc(S.name)} est vivante !`}</span>`);
   if(html('sheet',sheet()))for(const el of document.querySelectorAll('canvas[data-t]'))thumb(el,el.dataset.t);
   live();
-  for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',+b.dataset.v===speed);
 }
 const save=()=>{if(naming)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const quit=()=>{space=false;mode=null;ghost=null;ra=null;path=null;sel=null;wipe=false};
@@ -87,9 +86,9 @@ function startPlace(t){if(t==='plaza')return ACT.centre();quit();GP={};mode='pla
 const look=(x,y)=>{[cam.lo,cam.la]=geo(x+.5,y+.5)};
 const times=(c,n)=>({metal:c.metal*n,glass:c.glass*n});
 const ACT={
- people(){S.gent=$('pgent').value.trim();naming=false;speed=1},
- gent(){quit();naming='gent';speed=0},
- name(){S.name=$('pname').value.trim()||'Ocra';const g=$('pgent').value.trim();S.gent=g===demonym(S.name)?'':g;naming=false;speed=1;toast(`${S.name} vous attend.`)},
+ people(){S.gent=$('pgent').value.trim();naming=false},
+ gent(){quit();naming='gent'},
+ name(){S.name=$('pname').value.trim()||'Ocra';const g=$('pgent').value.trim();S.gent=g===demonym(S.name)?'':g;naming=false;toast(`${S.name} vous attend.`)},
  cancel:quit,close:quit,road(){quit();mode='road'},
  place(){if(stop())return;const on=q=>q.x>=ghost.x&&q.y>=ghost.y&&q.x<ghost.x+dim(ghost.t)[0]&&q.y<ghost.y+dim(ghost.t)[1];for(const l of S.loot.filter(on))pick(l);const b={t:ghost.t,x:ghost.x,y:ghost.y,l:1,on:true,...(ghost.t==='drill'&&melted(ghost)?{pump:1}:{})},q=plot().p,cost=plot().n,cw=plot().w,shop=b.t==='shop'&&S.keep.metal<0&&S.keep.glass<0;pay(bill());S.b.push(b);for(const k of FOR)if(G[k].f&&on({x:k%N,y:k/N|0})&&!S.clear.includes(k))S.clear.push(k);pave(q);staff();quit();POP={x:b.x,y:b.y};FX.push({m:`Route : −${cost} métal${cw?`, −${cw} bois`:''}`,x:b.x,y:b.y,col:'#ffc2b3',t:0});if(shop)toast('Touchez le comptoir pour commencer à vendre.')},
  lay(){if(path&&layRoad(path)){ra=rb;path=null}},
@@ -101,20 +100,20 @@ const ACT={
  unlay(){const k=S.paths.filter(g=>path.includes(g)).length;S.paths=S.paths.filter(g=>!path.includes(g));S.metal+=k*ROAD/2;relink();staff();ra=null;path=null},
  centre(){quit();sel=plaza()||{base:1};look(BX+1.5,BY+.5)}, // la base, ou la place qui l'a remplacée
  port(){const b=port();if(b){quit();sel=b;look(b.x+1,b.y+1)}else startPlace('port')},
- square(){if(plaza()||!has('port')()[0]||!can(B.plaza)||S.ship!==null||yard())return;pay(B.plaza);const b={t:'plaza',x:BX,y:BY,l:0,on:true,site:{t:0,d:SQUARE_T[0]}};S.b.push(b);quit();gang(b);FEAST=3;if(!speed)speed=1;toast('La base se replie, la place du village prend sa place !')},
+ square(){if(plaza()||!has('port')()[0]||!can(B.plaza)||S.ship!==null||yard())return;pay(B.plaza);const b={t:'plaza',x:BX,y:BY,l:0,on:true,site:{t:0,d:SQUARE_T[0]}};S.b.push(b);quit();gang(b);FEAST=3;toast('La base se replie, la place du village prend sa place !')},
  noroad(){S.paths=S.paths.filter(k=>k!==sel.s);S.metal+=ROAD/2;relink();staff();quit()},
  space(){const v=!space;quit();space=v},
  ship(){quit();sel={ship:1}},
  host(){const e=S.ev;if(e?.k!=='wreck'||e.go||F.home<S.pop+CREW)return;const c=[];for(let k=0;k<CREW&&S.folk.length<CROWD;k++){const f=person();f.civ=0;f.x=e.x+.5;f.y=e.y+.6;S.folk.push(f);c.push(f)}S.pop+=CREW;staff();c.forEach((f,i)=>goTo(f,e.x+.1+i*.28,e.y+1.15+(i%2)*.15,'wave'));e.go=.01;e.how='host';quit();toast(`Bienvenue à ${c.map(f=>f.name).join(', ')||'quatre colons'} !`)},
  mend(){const e=S.ev;if(e?.k!=='wreck'||e.go||S.metal<EVENTS.fix)return;S.metal-=EVENTS.fix;S.debt={t:120,n:thanks()};e.go=.01;e.how='mend';quit();toast('Navette réparée. Bon voyage !')},
- skip(){if(!film())return;S.rained=true;for(const f of all())if(f.act==='hush'){f.act='look';f.w=1}if(RAIN.skip&&RAIN.t<10)S.clock+=RAIN.skip*Math.min(1,(10-RAIN.t)/8);RAIN.t=RAINT.card-.05;if(!speed)speed=1},
+ skip(){if(!film())return;S.rained=true;for(const f of all())if(f.act==='hush'){f.act='look';f.w=1}if(RAIN.skip&&RAIN.t<10)S.clock+=RAIN.skip*Math.min(1,(10-RAIN.t)/8);RAIN.t=RAINT.card-.05},
  on(){S.chap=1;quit();widen()},
- fly(){if(!canFly())return;if(S.landed){S.money-=fare();S.flights++}S.ship=0;quit();look(dock()[0]+.5,dock()[1]-.5);if(!speed)speed=1;toast('Navette en approche !')},
- wipe(){if(!wipe){wipe=true;return}quit();S=fresh(Math.random()*1e9|0);FX=[];COINS=[];FLY=[];FOLLOW=null;SCENE=null;RAIN=null;SPROUT=[];gacc=0;relink();makeMap();speed=0;naming=true;look(MID-.5,MID-.5)}};
+ fly(){if(!canFly())return;if(S.landed){S.money-=fare();S.flights++}S.ship=0;quit();look(dock()[0]+.5,dock()[1]-.5);toast('Navette en approche !')},
+ wipe(){if(!wipe){wipe=true;return}quit();S=fresh(Math.random()*1e9|0);FX=[];COINS=[];FLY=[];FOLLOW=null;SCENE=null;RAIN=null;SPROUT=[];gacc=0;relink();makeMap();naming=true;look(MID-.5,MID-.5)}};
 addEventListener('pointerdown',e=>{hold=!!e.target.closest?.('button')},true);for(const n of['pointerup','pointercancel'])addEventListener(n,()=>setTimeout(()=>hold=false,80),true);
 document.addEventListener('touchstart',()=>{},{passive:true}); // active l'effet d'appui sur iPhone
 document.addEventListener('click',e=>{hold=false;const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(b.id==='res')more=!more;else if(d.v)speed=naming?0:+d.v;else if(d.fam)fam=d.fam;else if(b.id==='goal'){if(S.goal===6)ACT.ship();else if(S.goal===33)ACT.port();else if([34,36,37].includes(S.goal))ACT.centre()}else if(d.buy){const v=buyCost(d.buy),ok=S.money>=v;if(ok){S.money-=v;S[d.buy]+=20;S.mk[d.buy]++}const now=deal={k:d.buy,ok};setTimeout(()=>{if(deal===now){deal=null;ui()}},700)}else if(d.keep)S.keep[d.keep]=KEEP[(KEEP.indexOf(S.keep[d.keep])+1)%4];else if(d.build)startPlace(d.build);else if(d.a)ACT[d.a]();else return;
+  if(b.id==='res')more=!more;else if(d.fam)fam=d.fam;else if(b.id==='goal'){if(S.goal===6)ACT.ship();else if(S.goal===33)ACT.port();else if([34,36,37].includes(S.goal))ACT.centre()}else if(d.buy){const v=buyCost(d.buy),ok=S.money>=v;if(ok){S.money-=v;S[d.buy]+=20;S.mk[d.buy]++}const now=deal={k:d.buy,ok};setTimeout(()=>{if(deal===now){deal=null;ui()}},700)}else if(d.keep)S.keep[d.keep]=KEEP[(KEEP.indexOf(S.keep[d.keep])+1)%4];else if(d.build)startPlace(d.build);else if(d.a)ACT[d.a]();else return;
   ui();save()});
 const roadAt=(px,py)=>{const[u,v]=toSpot(px,py),x=Math.floor(u),y=Math.floor(v),i=u-x,j=v-y;return[[j,seg(node(x,y),node(x+1,y))],[1-j,seg(node(x,y+1),node(x+1,y+1))],[i,seg(node(x,y),node(x,y+1))],[1-i,seg(node(x+1,y),node(x+1,y+1))]].filter(q=>q[0]<.22&&R.has(q[1])).sort((a,b)=>a[0]-b[0])[0]?.[1]};
 function tap(px,py){if(naming||PAGE||space||film())return;const[x,y]=toWorld(px,py);if(!inside(x,y)&&!isBase(x,y)){if(!mode)quit();return ui()}

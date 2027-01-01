@@ -8,7 +8,7 @@ const accord=(nom,lien,ligne,joueur)=>!ligne?(nom?'envoyer':'rien'):!nom?'charge
 const lien=()=>{try{return JSON.parse(localStorage.getItem(LIEN))}catch{return null}};
 const relie=le=>localStorage.setItem(LIEN,JSON.stringify({joueur:JOUEUR,le}));
 const lire=async()=>{const{data,error}=await NUAGE.from('parties').select('partie,modifie_le').maybeSingle();if(error)throw error;return data};
-const demande=ligne=>{quit();speed=0;CHOIX=ligne;ui()};
+const demande=ligne=>{quit();CHOIX=ligne;ui()};
 
 async function envoyer(){ // renvoie true une fois la partie enregistrée ; n'écrase jamais une version en ligne que cet appareil n'a pas vue
   if(!JOUEUR||naming||CHOIX||envoi)return;envoi=true;
@@ -45,12 +45,12 @@ async function identifier(creer){
     connecte(data.user);PAGE=false;toast(creer?'Compte créé.':'Connecté.');await retour();
   }catch{toast('Connexion impossible pour le moment.')}finally{ui()}}
 Object.assign(ACT,{
-  connexion(){quit();speed=0;PAGE=true},
+  connexion(){quit();PAGE=true},
   retourjeu(){PAGE=false},
   entrer(){identifier(false)},inscrire(){identifier(true)},
   async google(){save();const{error}=await NUAGE.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)toast('Connexion impossible pour le moment.')},
   async sortir(){ // la partie appartient au compte : elle ne quitte l'appareil qu'une fois enregistrée en ligne
-    speed=0;const sur=naming||await envoyer();if(CHOIX)return;
+    const sur=naming||await envoyer();if(CHOIX)return;
     if(!sur||(await NUAGE.auth.signOut({scope:'local'})).error)return toast('Partie pas encore enregistrée en ligne. Réessayez dans un instant.');
     connecte(null);localStorage.removeItem(KEY);localStorage.removeItem(LIEN);wipe=true;ACT.wipe();PAGE=true;toast('Déconnecté. Votre partie vous attend en ligne.');ui()},
   ici(){relie(CHOIX.modifie_le);CHOIX=null;envoyer()},
