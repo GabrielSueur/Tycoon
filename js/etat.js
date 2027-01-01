@@ -1,6 +1,6 @@
 // État de la partie et terrain
 /* ================= ÉTAT ================= */
-const VITRINE=['vitrine','village'].find(k=>new URLSearchParams(location.search).has(k)); // ?vitrine, ?village : villes de démonstration, sauvegardes à part
+const VITRINE=['vitrine','village','max'].find(k=>new URLSearchParams(location.search).has(k)); // ?vitrine, ?village, ?max : villes de démonstration, sauvegardes à part
 const KEY=VITRINE?'eclore-'+VITRINE:'eclore-2',$=id=>document.getElementById(id);
 const fresh=seed=>({seed,n:N,v:3,wood:0,wide:false,cut:{},clear:[],name:'',money:0,...START,pop:0,landed:false,flights:0,ship:null,b:[],paths:[],gent:'',pend:{metal:0,glass:0},mk:{metal:0,glass:0},due:0,rained:false,chap:0,drizzle:240,sale:{metal:0,glass:0},folk:[],nid:0,bots:[['metal',.3],['glass',1.5],['metal',4]].map(([res,w])=>({k:'scout',res,w})),goal:0,keep:{metal:-1,glass:-1},soil:Array(N*N).fill(0),sick:Array(N*N).fill(0),air:0,clock:0,free:false,era:0,kids:[],bus:false,ev:null,calm:EVENTS.first,prev:'',next:'',seen:{},loot:[],debt:null,lack:0,come:0,time:0,melt:0});
 let S=fresh(Math.random()*1e9|0),speed=0,G=[],R=new Set(),L=new Set(),LS=new Set(),F,mode=null,sel=null,fam='res',more=false,ghost=null,ra=null,rb=null,path=null,naming=false,wipe=false,space=false,sv=0,crew=0;

@@ -39,8 +39,9 @@ Tout est en français, y compris les réponses à l'utilisateur : simples, court
 - `js/dessin/village.js` : place, port volant, vêtements ; les grands bâtiments sont découpés en petites images pour que les habitants passent devant ou derrière.
 - `js/dessin/monde.js` : la planète (relief tiré de la graine, sol en WebGL, caméra `cam.lo`/`cam.la`/`cam.z`). `P(x,y,z)` place un point de la grille sur la sphère ; `toSpot` fait l'inverse.
 - Les fichiers `js/` partagent les mêmes variables et se chargent dans l'ordre de `index.html` : ne pas donner deux fois le même nom.
-- `index.html?vitrine` : ville de démonstration au maximum, avec sa propre sauvegarde.
+- `index.html?vitrine` : ville au maximum du chapitre 1, juste avant la pluie, avec sa propre sauvegarde.
 - `index.html?village` : ville moyenne juste après la première pluie, pour essayer le chapitre 2, avec sa propre sauvegarde.
+- `index.html?max` : ville au maximum de tout le jeu actuel (`RING` dans `js/vitrine.js`), à compléter à chaque nouveau bâtiment.
 - `tests/robot.html` : robot joueur. Dans la console : `go(5, 95)` joue 95 minutes, `seul(2, 24, 40)` teste une partie où l'on ne construit plus. `bad` doit être vide et `lost` à 0.
 - Jeu en ligne : https://gabrielsueur.github.io/Tycoon/ (branche `main`, publiée toute seule après chaque merge).
 - `gh` est installé dans `~/.local/bin`.
