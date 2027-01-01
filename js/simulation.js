@@ -23,6 +23,8 @@ function tick(dt){
   F=flow();S.time+=dt;S.due+=F.tax*dt;
   for(const k of['metal','glass']){S.mk[k]=Math.max(0,S.mk[k]-dt/MARKET.cool);S.sale[k]=S.keep[k]<0?0:Math.min(Math.max(0,S[k]-S.keep[k]+5),S.sale[k]+F.sold[k]*dt);if(S[k]<F.store)S.pend[k]=Math.min(20,S.pend[k]+BASE[k]*dt)}
   for(const b of S.b)if(cargo(b)){b.q=Math.min(60*b.l,(b.q||0)+b.r*dt);if(cargo(b)==='wood'&&(b.cut=(b.cut||0)+b.r*dt)>=TREE.wood){b.cut-=TREE.wood;fell(b)}if(cargo(b)==='glass')b.s=Math.max(0,(b.s??6)-b.r*dt)}
+  for(const b of S.b)if(b.pump){if(b.q){S.water=Math.max(S.water,Math.min(room('water'),S.water+b.q));b.q=0} // la glace qui attendait rejoint la réserve
+    b.jet=(b.jet||0)+b.r*dt;const n=20*MULT[b.l];if(b.jet>=n){b.jet=0;if(S.water<room('water')-1&&FX.length<9)FX.push({m:`+${f0(n)} eau`,x:b.x,y:b.y,col:'#9fdcff',t:0})}}
   let gap=F.prod-F.use;const sunny=gap>=0&&night()<.5; // le jour, si rien ne manque, toutes les batteries se remplissent ensemble (une minute)
   for(const b of S.b){const d=B[b.t];if(!d.cap||!linked(b))continue;const m=MULT[b.l];if(sunny){b.e=Math.min(d.cap*m,(b.e||0)+DAY.flow*m*dt);continue}const v=Math.max(-(b.e||0),Math.min(d.cap*m-(b.e||0),Math.max(-DAY.flow*m*dt,Math.min(DAY.flow*m*dt,gap*dt))));b.e=(b.e||0)+v;gap-=v/dt}
   if(S.landed){const n=night(),d=S.clock/DAY.len|0;S.clock+=dt;if((S.clock/DAY.len|0)>d)levy();if(n<.5&&night()>=.5&&S.clock<DAY.len*2)toast('La nuit tombe : les panneaux solaires produisent moitié moins.')}

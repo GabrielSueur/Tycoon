@@ -72,7 +72,7 @@ function frame(t){
   for(const f of FELL){const x=f.k%N,y=f.k/N|0,i=(G[f.k].v*5|0)/5;O.push({x,y,o:x+y+.01,f:()=>{const[a,b]=P(.25+i*.6,.75-i*.6);c.globalAlpha=Math.min(1,(1.6-f.t)*3);c.translate(a,b);c.rotate(Math.min(1.45,f.t*f.t*1.6));c.translate(-a,-b);ART.trunk(i,1);c.globalAlpha=1}})}
   for(const b of S.b)if(dim(b.t)[0]<2){const k=trouble(b)==='road',d=B[b.t],n=d.jobs||0,w=b.w||0,q=cargo(b)?Math.min(9,Math.ceil((b.q||0)/3-.3)):0,h=b.l>3||b.site&&b.l===3;
     O.push({x:b.x,y:b.y,o:b.x+b.y,dark:k,mv:!k||!!b.site,key:`${b.t}${b.l}${b.pump?'P':''}${h?'v'+(b.x*3+b.y*5)%4:''}${k?'x':''}w${n?w:''}p${q}${d.cap?'e'+Math.round((b.e||0)/d.cap/MULT[b.l]*16):''}${b.t==='kiln'?'s'+Math.round(Math.min(1,(b.s??6)/full(b))*8):''}${b.site?'#'+b.x+','+b.y:''}`,
-      f:()=>{b.site?ART.site(b,AT):ART[b.t](b.l,k?0:AT,b);if(!k)for(let i=w;i<n;i++)ART.who(AT,i);if(q>0)ART.pile(q,b.pump?'eau':cargo(b))}})}
+      f:()=>{b.site?ART.site(b,AT):ART[b.t](b.l,k?0:AT,b);if(!k)for(let i=w;i<n;i++)ART.who(AT,i);if(q>0)ART.pile(q,cargo(b))}})}
   const near=1-ease(.14,.28,Z);if(near<1)for(const o of WILD)if(!o.t||o.d+7<front(LV.green)){o.a=1-near;O.push(o)}
   if(Z>.28)for(const o of S.bots)if(o.pts){const[x,y]=where(o);O.push({o:x+y-.99,abs:1,wx:x,wy:y,f:()=>ART.bot(o,AT)})}
   if(Z>.28)for(const f of all())if(f.act!=='in'&&f.act!=='exit')O.push({o:f.x+f.y-(at(Math.floor(f.x),Math.floor(f.y))?.t==='park'&&f.y%1>.1?.45:.99),abs:1,wx:f.x,wy:f.y,f:()=>ART.astro(f,AT+f.id)});
