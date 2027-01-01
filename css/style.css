@@ -36,6 +36,7 @@ svg.i{width:18px;height:18px;flex:none;vertical-align:-3px}
 .speed button{min-width:46px;background:none;padding:4px}
 .speed button.ok{background:var(--green);color:#fff}
 .speed svg.i{width:24px;height:24px}
+.speed .calm{color:#b9abb1}#bell{position:relative}#bell b{position:absolute;top:0;right:0;min-width:20px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;line-height:20px;padding:0 5px}
 #sheet ul{list-style:none;margin:4px 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px;font-size:15px}
 #sheet li{color:var(--soft)}#sheet li.ok{color:var(--green)}#sheet li svg{width:16px;height:16px;vertical-align:-2px;margin-right:4px}
 .speed button[aria-pressed=true]{background:var(--ink);color:#fff}
