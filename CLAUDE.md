@@ -7,7 +7,7 @@ Tout est en français, y compris les réponses à l'utilisateur : simples, court
 
 - **Discuter avant de créer.** Une nouvelle idée de jeu se discute ; on crée après son feu vert. Une demande directe (« je veut que… », « enlève… ») vaut feu vert.
 - **Commit, push et merge à chaque changement.** Une branche par changement, une pull request, puis merge dans `main` une fois testé. Ne jamais laisser de travail non poussé.
-- Fusionner avec l'adresse anonyme, sinon GitHub publie l'e-mail personnel : `gh pr merge --merge --author-email "$(git config user.email)"`.
+- Fusionner en local (`git merge --no-ff` de la branche dans `main`, puis `git push`), jamais avec `gh pr merge` : GitHub y publierait l'e-mail personnel. La PR passe toute seule à « fusionnée ».
 - **Claude gère tout dans GitHub et Supabase** (connecteur MCP Supabase pour la base, les règles d'accès et les migrations).
 - **Si l'utilisateur doit faire quelque chose lui-même, le guider clic par clic** : une étape par ligne, le nom exact du bouton, le lien direct. Lui seul saisit ses mots de passe, clés et codes.
 - **Ponytail est toujours actif** : le code le plus simple qui marche en entier. Plugin déclaré dans `.claude/settings.json`, règles dans `.claude/rules/ponytail.md`. Il guide la façon de coder ; les décisions de jeu ci-dessous restent prioritaires.
