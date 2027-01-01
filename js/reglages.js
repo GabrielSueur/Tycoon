@@ -20,6 +20,10 @@ const B={
  saw:{name:'Scierie',short:'Scierie',fam:'res',metal:50,glass:20,money:150,make:{wood:.6},use:2,jobs:2,cut:4.2,chap:1},
  green:{name:'Serre',short:'Serre',fam:'vie',metal:15,glass:30,make:{food:1},drink:.5,use:2,jobs:1},
  module:{name:'Module',short:'Module',fam:'vie',metal:30,glass:10,home:[0,4,8,14,18],use:1},
+ tower:{name:'Château d’eau',short:'Château',fam:'vie',metal:40,glass:20,hold:['water',300],use:1},
+ silo:{name:'Grenier',short:'Grenier',fam:'vie',metal:45,glass:10,hold:['food',300]},
+ garden:{name:'Potager',short:'Potager',fam:'vie',metal:15,glass:0,wood:25,make:{food:.6},drink:.3,jobs:1,chap:1},
+ bakery:{name:'Boulangerie',short:'Fournil',fam:'vie',metal:50,glass:30,wood:50,money:500,use:2,jobs:1,bread:[0,4,5,6],chap:1,era:2},
  battery:{name:'Batterie',short:'Batterie',fam:'res',metal:30,glass:20,cap:360,late:1},
  heater:{name:'Chauffage',short:'Chauffage',fam:'pla',metal:60,glass:10,use:4,on:'fault',heat:[0,3.5,5,6.5],late:1},
  oxygen:{name:'Oxygène',short:'Oxygène',fam:'pla',metal:50,glass:30,make:{air:.022},drink:.4,use:4,jobs:1,late:1},
@@ -32,6 +36,7 @@ const B={
  port:{name:'Port volant',short:'Port',fam:'ser',size:[3,3],chap:1,one:1},
  station:{name:'Station météo',short:'Météo',fam:'pla',metal:150,glass:150,money:1500,use:3,jobs:1,era:1,uniq:1}};
 const PLAZA=[null,null,{metal:200,glass:200,wood:150,money:3000},{metal:300,glass:250,wood:280,money:5500}], SQUARE_T=[30,20,30], MARKET_DAY=6; // place : prix de la fontaine, puis du marché ; durée de chaque chantier (s) ; € par habitant et par jour au marché
+const PUMP={metal:20,glass:10}, PUMPS={gain:1.5,time:8}; // foreuse dont la glace a fondu : prix, rendement et durée de sa transformation en pompe
 const TREE={wood:8,grow:100,min:5}, BRIDGE=5; // bois par arbre, secondes pour repousser, arbres nécessaires pour poser une scierie ; bois par tronçon de pont
 const PORT_FAR=10.5; // distance minimale du port volant au centre de la ville (cases)
 const EVENING=[96,140]; // heures (en secondes du jour) où l'on se retrouve sur la place
@@ -43,7 +48,7 @@ const LIFE={reach:.022,warm:8,wet:12,grass:14,bush:70,sick:25,heal:12,leaf:.0004
 const BREATH=50; // air (%) et planète vivante (%) pour enlever le casque
 const DAY={len:180,dusk:112,night:122,dawn:170,sun:.5,flow:6}; // secondes ; sun : solaire la nuit ; flow : énergie/s d'une batterie, à la charge comme à la décharge
 const SAND=12, DIGGERS=4; // réserve de sable d'une verrerie par niveau de rendement (1 sable = 1 verre), robots de sable au maximum
-const MOOD={happy:.68,sad:.32,down:.022,up:.012,view:3,leaves:6,park:.2,house:.1,care:.1,shore:.1,feast:.3,best:1.1,worst:.8}; // moral de 0 à 1 ; view, leaves : rayon et cases d'herbe pour être comblé ; best, worst : rendement ; park, house : bonus d'un parc proche, d'une maison
+const MOOD={happy:.68,sad:.32,down:.022,up:.012,view:3,leaves:6,park:.2,house:.1,care:.1,bread:.12,shore:.1,feast:.3,best:1.1,worst:.8}; // moral de 0 à 1 ; bread : pain d'une boulangerie proche ; view, leaves : rayon et cases d'herbe pour être comblé ; best, worst : rendement ; park, house : bonus d'un parc proche, d'une maison
 const EDU={boost:1.2,time:90}, KIDS=8; // école : rendement d'un colon formé, durée de formation (s) ; enfants au maximum
 const ILL={odds:.01,max:2,rest:120,cure:[0,20,15,10]}; // maladie : risque par seconde, malades à la fois, guérison seul, guérison à la clinique (s)
 const EVENTS={first:150,gap:[200,300],meteor:9,aurora:30,storm:52,party:46,loot:15,fix:80}; // événements : attentes et durées (s), métal par météorite, métal pour réparer le vaisseau

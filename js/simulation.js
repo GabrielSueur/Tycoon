@@ -1,7 +1,7 @@
 // Boucle du jeu, chantiers, pose et prix
 function build(dt){ // chantiers : le nouveau niveau n'arrive qu'à la fin
   for(const b of sites()){const was=b.site.t;b.site.t+=dt;if(b.t==='plaza'&&!b.l&&was<b.site.d-15&&b.site.t>=b.site.d-15)for(const f of all()){const h=f.h&&at(...f.h);if(h&&!f.ill&&!['exit','hush','build','in'].includes(f.act)){f.bed=f.h;goTo(f,h.x+.5,h.y+1,'in')}} // chacun rentre se changer
-    if(b.site.t<b.site.d)continue;b.site=null;b.l++;staff();if(b.t==='plaza'){if(b.l<2)opening();else toast(b.l<3?'La fontaine est ouverte !':'Le marché est ouvert !');continue}FX.push({m:b.l>3?'Maison !':`Niveau ${b.l}`,x:b.x,y:b.y,col:'#fff',t:0})}
+    if(b.site.t<b.site.d)continue;if(b.site.pump){b.site=null;b.pump=1;FX.push({m:'Pompe !',x:b.x,y:b.y,col:'#9fdcff',t:0});continue}b.site=null;b.l++;staff();if(b.t==='plaza'){if(b.l<2)opening();else toast(b.l<3?'La fontaine est ouverte !':'Le marché est ouvert !');continue}FX.push({m:b.l>3?'Maison !':`Niveau ${b.l}`,x:b.x,y:b.y,col:'#fff',t:0})}
   if(!S.era&&S.landed&&LV.all>=HAMLET.all&&S.pop>=HAMLET.pop){S.era=1;toast(`${S.name} devient un hameau : place aux maisons et aux parcs !`)}}
 function gang(b){ // deux colons proches viennent travailler sur le chantier
   if(night()>.5)return;const c=S.folk.filter(f=>!f.ill&&!['exit','hush','build','party'].includes(f.act)&&!(f.act==='go'&&(f.next==='hush'||f.next==='build'))&&!SCENE?.ids.includes(f.id));
@@ -16,6 +16,7 @@ function levy(){const total=Math.floor(S.due);if(total<1)return;S.due-=total;S.m
   const m=market();S.money+=m;if(m)COINS.push({x:BX+2.9,y:BY+.1,n:m,t:-.4});
   toast(`Impôt du jour : +${f0(total)} €${m?`, marché : +${f0(m)} €`:''}`)}
 const market=()=>square()>2?Math.round(S.pop*MARKET_DAY):0;
+const room=k=>F.store+(F.hold[k]||0); // place en réserve, avec châteaux d'eau et greniers
 function tick(dt){
   build(dt);happen(dt);nurse(dt);
   if((crew-=dt)<0){crew=4;staff()}
@@ -30,7 +31,7 @@ function tick(dt){
   if(RAIN)rain(dt);else if(S.chap&&!SCENE&&!S.ev&&S.ship===null&&(S.drizzle-=dt)<0){S.drizzle=rnd(280,460);RAIN={soft:1,t:0}}
   if(SCENE)play(dt);else if(!RAIN&&!S.free&&LV.all>=BREATH&&S.air>=BREATH&&night()<.1&&!mode&&!space&&S.ship===null&&!S.ev)openScene();
   drive(dt);ferry(dt);walk(dt);
-  for(const k of['water','food'])S[k]=Math.max(0,Math.min(Math.max(F.store,S[k]),S[k]+(F[k]-(k==='water'?F.ice:0))*dt));
+  for(const k of['water','food'])S[k]=Math.max(0,Math.min(Math.max(room(k),S[k]),S[k]+(F[k]-(k==='water'?F.ice:0))*dt));
   if(S.ship!==null){const a=S.ship;S.ship+=dt;if(a<DOCK.land&&S.ship>=DOCK.land)land();if(S.ship>=DOCK.end)S.ship=null}
   const dry=S.water<=0&&F.water<0||S.food<=0&&F.food<0;
   if(dry){S.lack+=dt;if(S.lack>GRACE&&S.pop>CORE&&upset()){const who=leave();S.lack=GRACE-15;toast(`${who} : il manque ${S.water<=0?"de l'eau":'de la nourriture'}.`)}}
@@ -52,7 +53,7 @@ const why1=(t,x,y)=>{ // raison d'un refus, '' si la pose est possible
   if(!inside(x,y))return'Hors de la carte.';const g=G[key(x,y)],d=B[t];
   if(g.k==='rock')return'Un rocher bloque cette case.';if(g.k==='eau')return'On ne construit pas sur l’eau.';
   if(isBase(x,y)||at(x,y)||S.ev&&S.ev.x===x&&S.ev.y===y)return'Cette case est déjà occupée.';
-  if(d.on&&g.k!==d.on)return{ore:'À poser sur un gisement (cristaux gris).',ice:'À poser sur la glace (cases bleues).',fault:'À poser sur une faille chaude (lignes orange).'}[d.on];
+  if(d.on&&g.k!==d.on)return{ore:'À poser sur un gisement (cristaux gris).',ice:'À poser sur la glace ou son eau (cases bleues).',fault:'À poser sur une faille chaude (lignes orange).'}[d.on];
   if(d.cut&&trees({x,y}).length<TREE.min)return'À poser près de la forêt.';
   if(!can(priceOf(t)))return'Pas encore de quoi le construire.';return''};
 const block=(x,y)=>!inside(x,y)||G[key(x,y)].k==='rock'||G[key(x,y)].k==='eau'||isBase(x,y)||!!at(x,y)||S.ev?.k==='wreck'&&S.ev.x===x&&S.ev.y===y;

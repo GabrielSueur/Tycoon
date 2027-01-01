@@ -71,19 +71,20 @@ const all=()=>[...S.folk,...S.kids];
 function fall(f){f.ill=1;f.pj=f.j;f.j=null;staff();if(f.act!=='go'||f.next!=='in')f.w=0;if(f.act==='go'){f.act='look';f.pts=null;f.w=0}if(f.act==='build'||f.act==='party')f.act='look'}
 function nurse(dt){for(const f of S.folk)if(f.ill){const c=f.act==='in'&&f.bed&&at(...f.bed);f.ill=Math.max(0,f.ill-dt/(c?.t==='clinic'&&linked(c)?ILL.cure[c.l]:ILL.rest));if(!f.ill){f.pj=null;f.bed=null;if(f.act==='in')f.w=.3;staff()}}}
 function feel(dt){ // moral : eau, nourriture, logement, verdure près du logement ou du travail
-  for(const b of S.b){b.v=0;zone(b,MOOD.view,k=>{if(S.soil[k]>=3&&S.sick[k]<.5)b.v++});b.j=0;b.n=0;b.p=0;b.k=0;b.h=0;b.o=S.wide&&BANK.some(([x,y])=>Math.hypot(x-b.x,y-b.y)<2.6)?1:0}
+  for(const b of S.b){b.v=0;zone(b,MOOD.view,k=>{if(S.soil[k]>=3&&S.sick[k]<.5)b.v++});b.j=0;b.n=0;b.p=0;b.br=0;b.k=0;b.h=0;b.o=S.wide&&BANK.some(([x,y])=>Math.hypot(x-b.x,y-b.y)<2.6)?1:0}
   const joy=B.plaza.merry[square()];
   for(const p of S.b)if(p.t==='park'&&linked(p))for(const b of S.b)if(Math.hypot(b.x-p.x,b.y-p.y)<=B.park.joy[p.l])b.p=1;
+  for(const p of S.b)if(p.t==='bakery'&&linked(p)&&F.pw>.5)for(const b of S.b)if(Math.hypot(b.x-p.x,b.y-p.y)<=B.bakery.bread[p.l])b.br=1;
   for(const p of S.b){const d=B[p.t],q=(d.learn||d.care)?.[p.l];if(!q||!linked(p))continue;const e=half(p)*F.pw*(ROBOT+(1-ROBOT)*(p.w||0));for(const b of S.b)if(Math.hypot(b.x-p.x,b.y-p.y)<=q)if(d.learn)b.k=Math.max(b.k,e);else b.h=1}
   if(S.era&&!SCENE&&S.folk.filter(f=>f.ill).length<ILL.max&&S.folk.length){const f=S.folk[Math.random()*S.folk.length|0];if(!f.ill&&f.act!=='exit'&&Math.random()<ILL.odds*dt*(mood(f)>0?.25:mood(f)<0?1:.5))fall(f)}
   for(const f of S.folk){const h=f.h&&at(...f.h),j=f.j&&at(...f.j);if(h?.k)f.ed=Math.min(1,(f.ed||0)+dt*h.k/EDU.time);
     const v=Math.min(1,Math.max(h?.v||0,j?.v||0)/MOOD.leaves);
-    const goal=Math.min(1,.5+.4*v+((h?.p||j?.p)?MOOD.park:0)+(h?.l>3?MOOD.house:0)+(h?.h?MOOD.care:0)+(h?.o?MOOD.shore:0)+joy+(cheer(f,h)?MOOD.feast:0));const aim=Math.max(0,goal-(S.water<=0?.4:0)-(S.food<=0?.4:0)-(h?0:.35)),m=f.m??.5;
+    const goal=Math.min(1,.5+.4*v+((h?.p||j?.p)?MOOD.park:0)+(h?.l>3?MOOD.house:0)+(h?.h?MOOD.care:0)+(h?.o?MOOD.shore:0)+(h?.br?MOOD.bread:0)+joy+(cheer(f,h)?MOOD.feast:0));const aim=Math.max(0,goal-(S.water<=0?.4:0)-(S.food<=0?.4:0)-(h?0:.35)),m=f.m??.5;
     f.m=m+Math.max(-MOOD.down*dt,Math.min(MOOD.up*dt,aim-m));if(j){j.j+=(mood(f)>0?MOOD.best:mood(f)<0?MOOD.worst:1)*(f.ed>=1?EDU.boost:1);j.n++}}}
 const spirit=b=>b.n?b.j/b.n:1; // effet du moral de l'équipe sur le rendement
 const headgear=f=>!S.free?`fermé, air à ${f0(S.air)} %`:bare(f)?'enlevé, l’air est bon':'remis, pas de verdure tout près';
 const spirits=f=>{const h=f.h&&at(...f.h),j=f.j&&at(...f.j),lack=S.water<=0?'il manque de l’eau':S.food<=0?'il manque de la nourriture':!h?'il manque un logement':'';
-  return mood(f)>0?`très bon, ${(h?.p||j?.p)?'un parc est tout près':h?.o?'sa maison est au bord de l’eau':(h?.v||j?.v)?'la verdure est tout près':'grâce à sa maison'}`:`${mood(f)<0?'mauvais':'correct'}${lack?', '+lack:mood(f)<0?', mais ça s’améliore':Math.max(h?.v||0,j?.v||0)?'':', pas encore de verdure autour'}`};
+  return mood(f)>0?`très bon, ${(h?.p||j?.p)?'un parc est tout près':h?.br?'le pain chaud est tout près':h?.o?'sa maison est au bord de l’eau':(h?.v||j?.v)?'la verdure est tout près':'grâce à sa maison'}`:`${mood(f)<0?'mauvais':'correct'}${lack?', '+lack:mood(f)<0?', mais ça s’améliore':Math.max(h?.v||0,j?.v||0)?'':', pas encore de verdure autour'}`};
 /* le premier souffle : à 50 % de planète vivante, un colon enlève son casque, puis les autres */
 const pond=(x,y)=>G[key(x,y)].v<.12&&S.soil[key(x,y)]>1; // cratère rempli d'eau
 function openScene(){
@@ -113,11 +114,11 @@ function flow(){ // bilan de la colonie, par seconde
   const on=S.b.filter(linked),sun=(1-(1-DAY.sun)*night())*(1-.5*dust());let out=0,prod=BASE.energy,use=0,jobs=0,busy=0,home=0;
   for(const b of on){const d=B[b.t];prod+=(d.make?.energy||0)*MULT[b.l]*sun*half(b);if(d.cap&&b.e>0)out+=DAY.flow*MULT[b.l];use+=(d.use||0)*USE[b.l]*(d.home?1:half(b));jobs+=d.jobs||0;busy+=b.w||0;if(d.home)home+=d.home[b.l]}
   const bat=Math.max(0,Math.min(use-prod,out)),pw=use>prod+bat+1e-9?(prod+bat)/use:1,f={prod,bat,air:0,wood:0,use,jobs,busy,home,pw,store:STORE,money:0,tax:busy*WAGE,metal:BASE.metal,glass:BASE.glass,water:BASE.water-S.pop*EAT,food:BASE.food-S.pop*EAT};
-  f.sold={metal:0,glass:0};f.sales=0;f.ice=0;for(const b of S.b)b.r=0;
+  f.sold={metal:0,glass:0};f.sales=0;f.ice=0;f.hold={water:0,food:0};for(const b of S.b)b.r=0;
   let sell=0;
-  for(const b of on){const d=B[b.t],m=half(b)*MULT[b.l]*pw*(d.jobs?ROBOT*(1-(b.w||0)/d.jobs)+(b.w||0)/d.jobs*spirit(b):1);
+  for(const b of on){const d=B[b.t],m=half(b)*MULT[b.l]*(d.use?pw:1)*(b.pump?PUMPS.gain:1)*(d.jobs?ROBOT*(1-(b.w||0)/d.jobs)+(b.w||0)/d.jobs*spirit(b):1);
     for(const k in d.make||{})if(k!=='energy'){const v=m*(d.drink&&S.water<=0?.4:1)*(k==='glass'&&b.s<=0||k==='wood'&&!trees(b).length?0:1)*d.make[k];f[k]+=v;b.r=v;if(k==='water')f.ice+=v}
-    if(d.drink)f.water-=d.drink*m;if(d.sell){sell+=d.sell*m;f.store+=150*b.l}}
+    if(d.hold)f.hold[d.hold[0]]+=d.hold[1]*MULT[b.l];if(d.drink)f.water-=d.drink*m;if(d.sell){sell+=d.sell*m;f.store+=150*b.l}}
   if(S.landed)for(const k of['metal','glass']){if(S.keep[k]<0)continue;const v=Math.min(sell,Math.max(0,f[k]+(S[k]-S.sale[k]-S.keep[k])*.5));sell-=v;f[k]-=v;f.sold[k]=v;f.money+=v*TRADE[k].sell;f.sales+=v*TRADE[k].sell}
   return f;
 }

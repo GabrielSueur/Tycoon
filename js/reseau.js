@@ -20,7 +20,8 @@ const wall=(a,b,u,v)=>{const x=(a+u)/2,y=(b+v)/2,X=Math.floor(x),Y=Math.floor(y)
 function steps(a,b,u,v){ // carrefours à suivre à pied entre deux points
   if(Math.hypot(u-a,v-b)<1.3&&!wall(a,b,u,v))return[];const near=(x,y)=>corners(Math.max(0,Math.min(N-1,Math.floor(x))),Math.max(0,Math.min(N-1,Math.floor(y)))).map(n=>[n,Math.hypot(nx_(n)-x,ny_(n)-y)+wall(x,y,nx_(n),ny_(n))]),to=new Map(near(u,v));
   return way(near(a,b),n=>to.get(n),stroll)||[]}
-const half=b=>b.site?.5:1, sites=()=>S.b.filter(b=>b.site), maxL=b=>B[b.t].uniq?1:b.t==='module'&&S.era?4:3;
+const melted=q=>S.soil[key(q.x,q.y)]>=1, worn=b=>b.t==='drill'&&!b.pump&&melted(b); // glace fondue : la foreuse tourne au ralenti jusqu'à devenir une pompe
+const half=b=>b.site||worn(b)?.5:1, yard=()=>sites().filter(b=>!b.site.pump).length>=SITES, sites=()=>S.b.filter(b=>b.site), maxL=b=>B[b.t].uniq?1:b.t==='module'&&S.era?4:3;
 const linked=b=>b.on!==false&&around(b).some(n=>L.has(n));
 const WORKS=b=>{const d=B[b.t];return d.sell?70:d.fam==='pla'?90:d.cut?85:!d.make?80:S[Object.keys(d.make)[0]]};
 function staff(){ // les colons vont d'abord là où la réserve est la plus basse, sans changer de poste pour rien

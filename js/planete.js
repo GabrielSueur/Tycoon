@@ -33,6 +33,6 @@ function bloom(dt){
     let j=i;if(q>2)j=S.rained||hotOk.has(k)&&wetOk.has(k)||free&&well?Math.max(0,i-dt/LIFE.heal):Math.min(1,i+dt/LIFE.sick);
     if(o<3&&q>=3&&SPROUT.length<14)SPROUT.push({x:k%N,y:k/N|0});
     if(q!==o||j!==i){S.soil[k]=Math.round(q*1e3)/1e3;S.sick[k]=Math.round(j*1e3)/1e3;dirty=true}}
-  survey()}
+  survey();if(!S.melt&&S.b.some(worn)){S.melt=1;toast('La glace fond : vos foreuses peuvent devenir des pompes.')}}
 const ease=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)};
 const night=()=>{const q=S.clock%DAY.len;return ease(DAY.dusk,DAY.night,q)*(1-ease(DAY.dawn,DAY.len,q))}; // 0 : plein jour, 1 : pleine nuit
