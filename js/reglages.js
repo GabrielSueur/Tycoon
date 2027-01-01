@@ -51,7 +51,7 @@ const SAND=12, DIGGERS=4; // réserve de sable d'une verrerie par niveau de rend
 const MOOD={happy:.68,sad:.32,down:.022,up:.012,view:3,leaves:6,park:.2,house:.1,care:.1,bread:.12,shore:.1,feast:.3,best:1.1,worst:.8}; // moral de 0 à 1 ; bread : pain d'une boulangerie proche ; view, leaves : rayon et cases d'herbe pour être comblé ; best, worst : rendement ; park, house : bonus d'un parc proche, d'une maison
 const EDU={boost:1.2,time:90}, KIDS=8; // école : rendement d'un colon formé, durée de formation (s) ; enfants au maximum
 const ILL={odds:.01,max:2,rest:120,cure:[0,20,15,10]}; // maladie : risque par seconde, malades à la fois, guérison seul, guérison à la clinique (s)
-const EVENTS={first:150,gap:[200,300],meteor:9,aurora:30,storm:52,party:46,loot:15,fix:80}; // événements : attentes et durées (s), métal par météorite, métal pour réparer le vaisseau
+const EVENTS={first:150,gap:[200,300],meteor:9,aurora:30,storm:52,party:46,loot:15,fix:80,wait:150}; // événements : attentes et durées (s), métal par météorite, métal pour réparer le vaisseau, attente avant qu'il reparte seul
 const CROWD=40, PACE=1.15; // colons visibles au maximum, vitesse de marche (cases/s)
 const DOCK={land:4,go:9,end:12}; // navette : atterrissage, départ, fin (secondes)
 const TRIP={scout:1.2,sand:1.2,haul:1.8,site:1.8,dig:2.6,load:1.2,max:9}; // robots porteurs : vitesses (cases/s), durées (s), nombre maximal
@@ -70,7 +70,7 @@ const GOALS=[
  ['Installer une foreuse sur la glace',has('drill'),{glass:5}],
  ['Construire une serre',has('green'),{metal:10}],
  ["Construire un module d'habitation",has('module'),{glass:5}],
- ['Faire venir la première navette',()=>[+S.landed,1],{money:30}],
+ ['Faire venir la première navette',()=>[+S.landed,1],{money:30},'ship'],
  ['Ouvrir un comptoir commercial',has('shop'),{money:30}],
  ['Construire une batterie pour la nuit',has('battery'),{metal:30}],
  ['Accueillir 8 colons',()=>[S.pop,8],{metal:40,glass:20}],
@@ -88,6 +88,7 @@ const GOALS=[
  ['Transformer un module en maison',()=>[houses(),1],{money:200}],
  ['Planète vivante à 50 %',()=>[Math.floor(LV.all),50],{money:500}],
  ['Habiter 4 maisons',()=>[houses(),4],{money:500}],
+ ['Voir naître le premier enfant',()=>[S.born?1:0,1],{money:300},'family'],
  ['Rendre 20 colons très heureux',()=>[S.folk.filter(f=>mood(f)>0).length,20],{metal:150,glass:150}],
  ['Ouvrir une école',has('school'),{money:300}],
  ['Ouvrir une clinique',has('clinic'),{money:300}],
@@ -97,13 +98,26 @@ const GOALS=[
  ['Toucher la station pour appeler la pluie',()=>[S.chap?1:0,1],{money:1000}],
  ['Installer une scierie près de la forêt',has('saw'),{metal:60,glass:40}],
  ['Mettre 100 bois en réserve',()=>[Math.floor(S.wood),100],{money:400}],
- ['Poser le port volant hors de la ville',has('port'),{metal:80,wood:40}],
- ['Remplacer la base par la place du village',()=>[square(),1],{wood:60,money:500}],
+ ['Planter un potager',has('garden'),{glass:40,money:200}],
+ ['Poser le port volant hors de la ville',has('port'),{metal:80,wood:40},'port'],
+ ['Remplacer la base par la place du village',()=>[square(),1],{wood:60,money:500},'centre'],
+ ['Ouvrir une boulangerie',has('bakery'),{metal:80,money:300}],
  ['Franchir l’eau avec un pont',()=>[S.paths.some(wet)?1:0,1],{metal:80,glass:40}],
- ['Ajouter une fontaine à la place',()=>[square(),2],{wood:60,money:500}],
- ['Ouvrir le marché sur la place',()=>[square(),3],{metal:150,money:1000}]];
-const CHAP1=31; // nombre d'objectifs du chapitre 1
+ ['Ajouter une fontaine à la place',()=>[square(),2],{wood:60,money:500},'centre'],
+ ['Ouvrir le marché sur la place',()=>[square(),3],{metal:150,money:1000},'centre']];
+const CHAP1=32; // nombre d'objectifs du chapitre 1
 const square=()=>S.b.find(b=>b.t==='plaza')?.l||0;
 const STEP1=14; // nombre d'objectifs de l'étape 1
 const prize=g=>Object.entries(g).map(([k,v])=>`+${v} ${k==='money'?'€':WORD[k]}`).join(', ');
-
+/* animaux, dans l'ordre d'arrivée : max visibles, per = cases de leur milieu par animal, when = ce qui les fait venir */
+const FAUNE_GAP=240; // secondes au moins entre deux nouvelles espèces
+const FAUNA={
+ papillon:{name:'Papillon',max:12,per:4,hello:'Les premiers papillons butinent vos fleurs !',when:()=>HABITAT.papillon().length>=2},
+ oiseau:{name:'Oiseau',max:9,per:4,hello:'Des oiseaux se posent dans les arbres !',when:()=>(S.trust>.3||S.born)&&HABITAT.oiseau().length>=6},
+ canard:{name:'Canard',max:8,per:1,hello:'Des canards s’installent sur les mares !',when:()=>S.free&&LV.green>=45},
+ lapin:{name:'Lapin',max:6,per:8,hello:'Des lapins gambadent dans l’herbe !',when:()=>S.free&&LV.green>=58},
+ poisson:{name:'Poisson',max:7,per:2,hello:'Des poissons nagent dans le lac !',when:()=>S.wide},
+ cerf:{name:'Chevreuil',max:4,per:5,hello:'Des chevreuils sortent de la forêt !',when:()=>S.wide&&S.fauna.poisson}};
+/* naissances : first = jours de confiance après les casques avant la première, next = jours entre les suivantes ;
+   baby, child, adult = âge (en jours) où l'on marche, où l'on va à l'école, où l'on travaille */
+const BIRTHS={first:1,next:7,baby:1.5,child:4,adult:12};

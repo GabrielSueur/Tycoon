@@ -4,7 +4,7 @@ const tower=()=>S.b.find(b=>b.t==='station'&&linked(b));
 // l'habitant qui reçoit la première goutte : dehors, et pas caché derrière un bâtiment
 const star=b=>{const v=f=>{const x=Math.floor(f.x),y=Math.floor(f.y);return Math.hypot(f.x-b.x,f.y-b.y)+[[0,0],[1,0],[0,1],[1,1]].reduce((n,[i,j])=>n+(at(x+i,y+j)&&at(x+i,y+j).t!=='park'||inside(x+i,y+j)&&G[key(x+i,y+j)].k==='rock'?12:0),0)};return S.folk.filter(f=>!f.ill&&f.act!=='in'&&f.act!=='exit').sort((p,q)=>v(p)-v(q))[0]};
 function callRain(){const b=tower();if(!b||S.rained||RAIN||LV.all<RAINY)return;
-  if(S.ship!==null||SCENE||b.site)return toast('La station attend le départ de la navette.');if(S.ev?.k==='wreck')return toast('Un vaisseau en détresse attend votre aide.');
+  if(BIRTH)return toast('Une naissance se fête : la pluie attendra un instant.');if(S.ship!==null||SCENE||b.site)return toast('La station attend le départ de la navette.');if(S.ev?.k==='wreck')return toast('Un vaisseau en détresse attend votre aide.');
   S.ev=null;quit();FOLLOW=null;const f=star(b);
   RAIN={t:0,x:b.x,y:b.y,id:f?.id,z:cam.z};const q=S.clock%DAY.len;RAIN.skip=q>70?DAY.len-q+14:0} // la nuit file jusqu'au matin
 const wetAll=r=>{for(let k=0;k<N*N;k++){const x=k%N,y=k/N|0;if(inside(x,y)&&!isBase(x,y)&&Math.hypot(x-RAIN.x,y-RAIN.y)<=r&&S.soil[k]<3.4){S.soil[k]=Math.min(3.4,S.soil[k]+(r>90?4:RAIN.dt*1.1));S.sick[k]=0;dirty=true}}};

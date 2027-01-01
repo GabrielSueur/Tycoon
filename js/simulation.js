@@ -4,7 +4,7 @@ function build(dt){ // chantiers : le nouveau niveau n'arrive qu'à la fin
     if(b.site.t<b.site.d)continue;if(b.site.pump){b.site=null;b.pump=1;FX.push({m:'Pompe !',x:b.x,y:b.y,col:'#9fdcff',t:0});continue}b.site=null;b.l++;staff();if(b.t==='plaza'){if(b.l<2)opening();else toast(b.l<3?'La fontaine est ouverte !':'Le marché est ouvert !');continue}FX.push({m:b.l>3?'Maison !':`Niveau ${b.l}`,x:b.x,y:b.y,col:'#fff',t:0})}
   if(!S.era&&S.landed&&LV.all>=HAMLET.all&&S.pop>=HAMLET.pop){S.era=1;toast(`${S.name} devient un hameau : place aux maisons et aux parcs !`)}}
 function gang(b){ // deux colons proches viennent travailler sur le chantier
-  if(night()>.5)return;const c=S.folk.filter(f=>!f.ill&&!['exit','hush','build','party'].includes(f.act)&&!(f.act==='go'&&(f.next==='hush'||f.next==='build'))&&!SCENE?.ids.includes(f.id));
+  if(night()>.5)return;const c=S.folk.filter(f=>!f.ill&&!f.pram&&!S.belly?.p.includes(f.id)&&!['exit','hush','build','party'].includes(f.act)&&!(f.act==='go'&&(f.next==='hush'||f.next==='build'))&&!SCENE?.ids.includes(f.id));
   c.sort((p,q)=>(p.j?3:0)+Math.hypot(p.x-b.x,p.y-b.y)-(q.j?3:0)-Math.hypot(q.x-b.x,q.y-b.y));
   c.slice(0,2).forEach((f,i)=>{f.on=[b.x,b.y];goTo(f,b.x+.24+i*.5,b.y+dim(b.t)[1]+.04,'build',[b.x,b.y])})}
 /* impôt : chaque matin, une pièce monte au-dessus des logements, selon le nombre de travailleurs qui y habitent */
@@ -18,7 +18,7 @@ function levy(){const total=Math.floor(S.due);if(total<1)return;S.due-=total;S.m
 const market=()=>square()>2?Math.round(S.pop*MARKET_DAY):0;
 const room=k=>F.store+(F.hold[k]||0); // place en réserve, avec châteaux d'eau et greniers
 function tick(dt){
-  build(dt);happen(dt);nurse(dt);
+  build(dt);happen(dt);nurse(dt);birth(dt);fauna(dt);
   if((crew-=dt)<0){crew=4;staff()}
   F=flow();S.time+=dt;S.due+=F.tax*dt;
   for(const k of['metal','glass']){S.mk[k]=Math.max(0,S.mk[k]-dt/MARKET.cool);S.sale[k]=S.keep[k]<0?0:Math.min(Math.max(0,S[k]-S.keep[k]+5),S.sale[k]+F.sold[k]*dt);if(S[k]<F.store)S.pend[k]=Math.min(20,S.pend[k]+BASE[k]*dt)}
@@ -27,7 +27,7 @@ function tick(dt){
     b.jet=(b.jet||0)+b.r*dt;const n=20*MULT[b.l];if(b.jet>=n){b.jet=0;if(S.water<room('water')-1&&FX.length<9)FX.push({m:`+${f0(n)} eau`,x:b.x,y:b.y,col:'#9fdcff',t:0})}}
   let gap=F.prod-F.use;const sunny=gap>=0&&night()<.5; // le jour, si rien ne manque, toutes les batteries se remplissent ensemble (une minute)
   for(const b of S.b){const d=B[b.t];if(!d.cap||!linked(b))continue;const m=MULT[b.l];if(sunny){b.e=Math.min(d.cap*m,(b.e||0)+DAY.flow*m*dt);continue}const v=Math.max(-(b.e||0),Math.min(d.cap*m-(b.e||0),Math.max(-DAY.flow*m*dt,Math.min(DAY.flow*m*dt,gap*dt))));b.e=(b.e||0)+v;gap-=v/dt}
-  if(S.landed){const n=night(),d=S.clock/DAY.len|0;S.clock+=dt;if((S.clock/DAY.len|0)>d)levy();if(n<.5&&night()>=.5&&S.clock<DAY.len*2)toast('La nuit tombe : les panneaux solaires produisent moitié moins.')}
+  if(S.landed){const n=night(),d=S.clock/DAY.len|0;S.clock+=dt;if((S.clock/DAY.len|0)>d)levy();if(n<.5&&night()>=.5&&S.clock<DAY.len)toast('La nuit tombe : les panneaux solaires produisent moitié moins.')}
   S.air=Math.min(100,S.air+(F.air+LV.fit*LIFE.leaf)*dt);
   if((gacc+=dt)>=1){bloom(gacc);feel(gacc);regrow(gacc);gacc=0}for(const q of FELL)q.t+=dt;if(FELL.length)FELL=FELL.filter(q=>q.t<1.6);
   if(RAIN)rain(dt);else if(S.chap&&!SCENE&&!S.ev&&S.ship===null&&(S.drizzle-=dt)<0){S.drizzle=rnd(280,460);RAIN={soft:1,t:0}}
@@ -39,7 +39,7 @@ function tick(dt){
   if(dry){S.lack+=dt;if(S.lack>GRACE&&S.pop>CORE&&upset()){const who=leave();S.lack=GRACE-15;toast(`${who} : il manque ${S.water<=0?"de l'eau":'de la nourriture'}.`)}}
   else{S.lack=Math.max(0,S.lack-dt*2);
     if(S.pop>Math.max(CORE,F.home)){S.come+=dt;if(S.come>GRACE&&upset()){S.come=GRACE-15;toast(`${leave()} : il manque des logements.`)}}else S.come=0}
-  const g=GOALS[S.goal];if(g){const[a,b]=g[1]();if(a>=b){S.goal++;for(const k in g[2])S[k]+=g[2][k];toast(S.goal===CHAP1?`Chapitre 1 terminé. ${S.name} est vivante !`:S.goal===GOALS.length?'La place du village est terminée !':S.goal===STEP1?`Étape 1 terminée ! ${S.name} est prête à éclore.`:`Objectif atteint : ${prize(g[2])}`)}}
+  const g=GOALS[S.goal];if(g){const[a,b]=g[1]();if(a>=b){S.goal++;for(const k in g[2])S[k]+=g[2][k];toast(S.goal===CHAP1?`Chapitre 1 terminé. ${S.name} est vivante !`:S.goal===GOALS.length?'La place du village est terminée !':S.goal===STEP1?`${S.name} est prête à éclore !`:`Objectif atteint : ${prize(g[2])}`)}}
 }
 const priceOf=t=>{const d=B[t],q=1+(RISE[t]||RISES)*S.b.filter(b=>b.t===t).length,f=v=>v?Math.min(PMAX,Math.round(v*q)):0;return{...d,t,metal:f(d.metal),glass:f(d.glass)}};
 const buyCost=k=>Math.round(20*TRADE[k].buy*(1+MARKET.up*Math.ceil(S.mk[k]-1e-9)));

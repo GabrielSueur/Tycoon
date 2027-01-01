@@ -13,12 +13,14 @@ const HAPPEN={
 function happen(dt){
   if(S.debt&&(S.debt.t-=dt)<=0){S.money+=S.debt.n;FX.push({m:`+${f0(S.debt.n)} €`,x:BX+.5,y:BY+.5,col:'#ffd76a',t:0});toast(`Les voyageurs réparés vous remercient : +${f0(S.debt.n)} €`);S.debt=null}
   const e=S.ev;if(e){
-    if(e.k==='wreck'){const w=e.t;e.t+=dt;if(w<4&&e.t>=4){toast('Un vaisseau en détresse s’est posé. Touchez-le.');if(!mode&&!sel&&!SCENE)look(e.x,e.y)}if(e.go&&(e.go+=dt)>5)done();return}
+    if(e.k==='wreck'){const w=e.t;e.t+=dt;if(w<4&&e.t>=4){toast('Un vaisseau en détresse s’est posé. Touchez-le.');if(!mode&&!sel&&!SCENE)look(e.x,e.y)}
+      if(!e.go&&w<EVENTS.wait&&e.t>=EVENTS.wait){e.go=.01;e.how='mend';if(sel?.wreck)quit();toast('Les voyageurs ont réparé seuls et reprennent leur route.')} // personne ne répond : l'histoire continue
+    if(e.go&&(e.go+=dt)>5)done();return}
     const w=e.t;e.t+=dt;if(e.k==='meteor')for(const m of e.l)if(w<m.t&&e.t>=m.t&&!block(m.x,m.y))S.loot.push({x:m.x,y:m.y,n:m.n});
     if(e.t>=EVENTS[e.k])done();return}
   if(!S.landed)return;S.calm-=dt;
-  if(SCENE||RAIN||S.ship!==null||S.bus||F.pw<LIFE.run||S.water<=0||S.food<=0)return;
-  if(S.era&&!S.kids.length&&S.b.some(b=>b.t==='school'&&linked(b))&&!RAIN){S.bus=true;S.ship=0;return toast('L’école est ouverte : une navette amène des familles !')}
+  if(SCENE||BIRTH||RAIN||S.ship!==null||S.bus||F.pw<LIFE.run||S.water<=0||S.food<=0)return;
+  if(S.era&&!S.seen.bus&&!S.kids.some(f=>!f.born)&&S.kids.length<KIDS&&has('school')()[0]){S.bus=true;S.seen.bus=1;S.ship=0;return toast('L’école est ouverte : une navette amène des familles !')}
   if(S.calm>0)return;
   const q=S.clock%DAY.len,day=q<58,when={meteor:()=>true,aurora:()=>q>DAY.night&&q<DAY.dawn-24,storm:()=>day&&LV.all<60,party:()=>S.era&&day,wreck:()=>S.era&&F.home>=S.pop+CREW};
   if(!S.next||S.calm<-DAY.len*1.2){ // l'événement est tiré d'abord, puis il attend son moment (jour, nuit…)
