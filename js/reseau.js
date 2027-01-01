@@ -1,7 +1,7 @@
 // Routes, chemins et postes de travail
 /* ================= RÈGLES ================= */
 function relink(){ // carrefours reliés à la base
-  const h=S.b.find(b=>b.t==='plaza');HEART=h?node(h.x+1,h.y+1):-1;R=new Set(S.paths);L=new Set(RIMN);LS=new Set();const q=[...RIMN];
+  const h=port();HEART=new Set(h?under('port',h.x,h.y):[]);R=new Set(S.paths);L=new Set(RIMN);LS=new Set();const q=[...RIMN];
   while(q.length){const n=q.pop(),x=nx_(n),y=ny_(n);for(const[i,j]of NEAR){const u=x+i,v=y+j;if(!onMap(u,v))continue;const m=node(u,v),g=seg(n,m);if(!R.has(g))continue;LS.add(g);if(!L.has(m)){L.add(m);q.push(m)}}}
   ROADS=null}
 let ROADS=null;
@@ -16,7 +16,7 @@ function way(from,goal,cost){wD.fill(1e9);wS.fill(0);const H=[];
   if(end<0)return null;const o=[];for(let n=end;n>=0;n=wP[n])o.unshift(n);return o}
 const stroll=g=>R.has(g)||RIMS.has(g)?.5:wet(g)?60:1, paved=g=>R.has(g)||RIMS.has(g)?.02:wet(g)?2.5:1, only=g=>LS.has(g)||RIMS.has(g)?1:1e6;
 const segs=p=>p.slice(1).map((n,i)=>seg(p[i],n)), lenOf=p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return l};
-const wall=(a,b,u,v)=>{const x=(a+u)/2,y=(b+v)/2,X=Math.floor(x),Y=Math.floor(y),i=x-X,j=y-Y;if(i<.08||j<.08||i>.92||j>.92||!inside(X,Y))return 0;const q=at(X,Y);return q&&q.t!=='park'&&q.t!=='plaza'||X>=BX&&X<BX+2&&Y>=BY&&Y<BY+2||G[key(X,Y)]?.k==='rock'||G[key(X,Y)]?.k==='eau'?40:0}; // traverse un bâtiment ?
+const wall=(a,b,u,v)=>{const x=(a+u)/2,y=(b+v)/2,X=Math.floor(x),Y=Math.floor(y),i=x-X,j=y-Y;if(i<.08||j<.08||i>.92||j>.92||!inside(X,Y))return 0;const q=at(X,Y);return q&&q.t!=='park'&&q.t!=='plaza'||!plaza()&&X>=BX&&X<BX+2&&Y>=BY&&Y<BY+2||G[key(X,Y)]?.k==='rock'||G[key(X,Y)]?.k==='eau'?40:0}; // traverse un bâtiment ?
 function steps(a,b,u,v){ // carrefours à suivre à pied entre deux points
   if(Math.hypot(u-a,v-b)<1.3&&!wall(a,b,u,v))return[];const near=(x,y)=>corners(Math.max(0,Math.min(N-1,Math.floor(x))),Math.max(0,Math.min(N-1,Math.floor(y)))).map(n=>[n,Math.hypot(nx_(n)-x,ny_(n)-y)+wall(x,y,nx_(n),ny_(n))]),to=new Map(near(u,v));
   return way(near(a,b),n=>to.get(n),stroll)||[]}

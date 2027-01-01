@@ -28,10 +28,12 @@ const B={
  park:{name:'Parc',short:'Parc',fam:'ser',metal:20,glass:10,money:200,joy:[0,3,4,5],era:1},
  school:{name:'École',short:'École',fam:'ser',metal:60,glass:40,money:500,learn:[0,4,6,8],use:2,jobs:1,era:1},
  clinic:{name:'Clinique',short:'Clinique',fam:'ser',metal:50,glass:60,money:600,care:[0,4,6,8],use:2,jobs:1,era:1},
- plaza:{name:'Place du village',short:'Place',fam:'ser',size:2,metal:120,wood:80,money:800,merry:[0,.08,.14,.2],chap:1,one:1},
+ plaza:{name:'Place du village',short:'Place',fam:'ser',size:[4,2],metal:180,wood:100,money:1500,merry:[0,.1,.16,.24],chap:1,one:1},
+ port:{name:'Port volant',short:'Port',fam:'ser',size:[3,3],chap:1,one:1},
  station:{name:'Station météo',short:'Météo',fam:'pla',metal:150,glass:150,money:1500,use:3,jobs:1,era:1,uniq:1}};
-const PLAZA=[null,null,{metal:150,glass:150,wood:140,money:2000},{metal:250,glass:200,wood:240,money:4000}], MARKET_DAY=6; // place : prix de la fontaine, puis du marché ; € par habitant et par jour au marché
+const PLAZA=[null,null,{metal:200,glass:200,wood:150,money:3000},{metal:300,glass:250,wood:280,money:5500}], SQUARE_T=[30,20,30], MARKET_DAY=6; // place : prix de la fontaine, puis du marché ; durée de chaque chantier (s) ; € par habitant et par jour au marché
 const TREE={wood:8,grow:100,min:5}, BRIDGE=5; // bois par arbre, secondes pour repousser, arbres nécessaires pour poser une scierie ; bois par tronçon de pont
+const PORT_FAR=10.5; // distance minimale du port volant au centre de la ville (cases)
 const EVENING=[96,140]; // heures (en secondes du jour) où l'on se retrouve sur la place
 const RAINY=80; // planète vivante (%) à partir de laquelle la station peut appeler la pluie
 /* planète : reach = cases gagnées par seconde autour d'un bâtiment ; warm, wet, grass, bush = secondes pour changer d'état ;
@@ -90,7 +92,8 @@ const GOALS=[
  ['Toucher la station pour appeler la pluie',()=>[S.chap?1:0,1],{money:1000}],
  ['Installer une scierie près de la forêt',has('saw'),{metal:60,glass:40}],
  ['Mettre 100 bois en réserve',()=>[Math.floor(S.wood),100],{money:400}],
- ['Paver la place du village',()=>[square(),1],{wood:40,money:300}],
+ ['Poser le port volant hors de la ville',has('port'),{metal:80,wood:40}],
+ ['Remplacer la base par la place du village',()=>[square(),1],{wood:60,money:500}],
  ['Franchir l’eau avec un pont',()=>[S.paths.some(wet)?1:0,1],{metal:80,glass:40}],
  ['Ajouter une fontaine à la place',()=>[square(),2],{wood:60,money:500}],
  ['Ouvrir le marché sur la place',()=>[square(),3],{metal:150,money:1000}]];

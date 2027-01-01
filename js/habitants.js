@@ -9,7 +9,7 @@ const RAINT={wide:3,close:10,drop:12.4,pour:14,wave:15,calm:33,card:44,end:56}; 
 let SCENE=null; // la scène du premier souffle
 let FOLLOW=null;const rnd=(a,b)=>a+Math.random()*(b-a);
 function person(){const id=S.nid++,used=new Set(all().map(f=>f.name)),free=NAMES.filter(n=>!used.has(n));
-  return{id,name:free[Math.random()*free.length|0]||NAMES[id%NAMES.length],suit:id%SUITS.length,x:BX+1.5,y:BY+2.4,act:'look',w:rnd(.5,3),dir:1}}
+  return{id,name:free[Math.random()*free.length|0]||NAMES[id%NAMES.length],suit:id%SUITS.length,x:BX+1.5,y:BY+2.4,civ:S.era>1?1:0,act:'look',w:rnd(.5,3),dir:1}}
 const same=(a,b)=>a&&b&&a[0]===b.x&&a[1]===b.y;
 function settle(){ // accorde la liste des colons avec la population, les postes et les logements
   const n=Math.min(CROWD,S.pop);while(S.folk.length>n)S.folk.pop();while(S.folk.length<n)S.folk.push(person());
@@ -30,11 +30,17 @@ function arrive(f){f.act=f.next==='hush'&&!SCENE?'look':f.next;f.pts=null;
   if(f.act==='work'||f.act==='build')f.dir=1;f.w=rnd(...(f.kid&&f.act==='look'?[.6,2.4]:TIME[f.act]||TIME.look))}
 const owl=f=>f.id%5===0; // ceux qui veillent pour regarder les étoiles
 const stay=()=>night()>.5||dust()>.5; // la nuit et pendant une tempête, on rentre
-const agora=()=>{const q=S.clock%DAY.len;if(q<EVENING[0]||q>EVENING[1]||dust()>.3||S.ev?.k==='aurora')return null;const b=S.b.find(b=>b.t==='plaza'&&linked(b));return b&&all().filter(f=>{const[x,y]=f.pts?.at(-1)||[f.x,f.y];return x>b.x&&x<b.x+2&&y>b.y&&y<b.y+2}).length<14?b:null}; // la place, à l'heure où l'on s'y retrouve, tant qu'il y a de la place
+const agora=()=>{const q=S.clock%DAY.len;if(q<EVENING[0]||q>EVENING[1]||dust()>.3||S.ev?.k==='aurora')return null;const b=plaza();return square()&&all().filter(f=>{const[x,y]=f.pts?.at(-1)||[f.x,f.y];return onSquare(x,y)}).length<30?b:null};
+const onSquare=(x,y)=>x>BX&&x<BX+4&&y>BY&&y<BY+2;
+function spot(){const l=square();for(let i=0;i<40;i++){const x=rnd(.15,3.85),y=rnd(.15,1.88);if(SOLID(l).every(([a,b,r])=>Math.hypot(x-a,y-b)>r))return[BX+x,BY+y]}return[BX+2,BY+1.9]} // un endroit libre sur la place
+const gala=l=>{for(const f of l){goTo(f,...spot(),'party')}};
+let FEAST=0; // la caméra rejoint la place quand elle ouvre
+function opening(){ // le village est né : tout le monde sort habillé et fait la fête sur la place
+  S.era=2;for(const f of all())if(f.act!=='exit')f.civ=1;if(!S.ev){S.ev={k:'party',t:0,x:BX+2,y:BY+1,sq:1};gala(all().filter(f=>!f.ill&&!['exit','hush','build'].includes(f.act)).slice(-28))}FEAST=5;toast(`${S.name} devient un village !`)} // la place, à l'heure où l'on s'y retrouve, tant qu'il y a de la place
 function gather(f,b){ // le soir : on flâne et on discute sur la place
-  const on=p=>p.x>b.x&&p.x<b.x+2&&p.y>b.y&&p.y<b.y+2,p=!f.kid&&on(f)&&S.folk.find(p=>p!==f&&p.act==='look'&&p.w>2&&on(p)&&Math.hypot(p.x-f.x,p.y-f.y)<1);
-  if(p&&Math.random()<.5){f.pal=p.id;return goTo(f,p.x+(p.x>b.x+1?-.24:.24),p.y,'chat')}
-  const a=Math.random()*6.28,d=rnd(.55,.93);goTo(f,b.x+1+Math.cos(a)*d,b.y+1+Math.sin(a)*d,'look')}
+  const on=p=>onSquare(p.x,p.y),p=!f.kid&&on(f)&&S.folk.find(p=>p!==f&&p.act==='look'&&p.w>2&&on(p)&&Math.hypot(p.x-f.x,p.y-f.y)<1);
+  if(p&&Math.random()<.5){f.pal=p.id;return goTo(f,p.x+(p.x>b.x+2?-.24:.24),p.y,'chat')}
+  goTo(f,...spot(),'look')}
 function kid(f){ // enfants : classe le matin, jeux au parc, puis dodo
   const homes=S.b.filter(b=>b.t==='module'&&linked(b)),h=homes[f.id%homes.length],sc=S.b.filter(b=>b.t==='school'&&linked(b)),c=sc[f.id%sc.length],inn=b=>{if(f.act==='in'&&same(f.bed,b)){f.w=rnd(3,6);return}f.bed=[b.x,b.y];goTo(f,b.x+.5,b.y+1,'in',[b.x,b.y])};
   const pz=agora();if(pz)return gather(f,pz);
@@ -66,7 +72,7 @@ function fall(f){f.ill=1;f.pj=f.j;f.j=null;staff();if(f.act!=='go'||f.next!=='in
 function nurse(dt){for(const f of S.folk)if(f.ill){const c=f.act==='in'&&f.bed&&at(...f.bed);f.ill=Math.max(0,f.ill-dt/(c?.t==='clinic'&&linked(c)?ILL.cure[c.l]:ILL.rest));if(!f.ill){f.pj=null;f.bed=null;if(f.act==='in')f.w=.3;staff()}}}
 function feel(dt){ // moral : eau, nourriture, logement, verdure près du logement ou du travail
   for(const b of S.b){b.v=0;zone(b,MOOD.view,k=>{if(S.soil[k]>=3&&S.sick[k]<.5)b.v++});b.j=0;b.n=0;b.p=0;b.k=0;b.h=0;b.o=S.wide&&BANK.some(([x,y])=>Math.hypot(x-b.x,y-b.y)<2.6)?1:0}
-  const joy=S.b.reduce((n,b)=>Math.max(n,b.t==='plaza'&&linked(b)?B.plaza.merry[b.l]:0),0);
+  const joy=B.plaza.merry[square()];
   for(const p of S.b)if(p.t==='park'&&linked(p))for(const b of S.b)if(Math.hypot(b.x-p.x,b.y-p.y)<=B.park.joy[p.l])b.p=1;
   for(const p of S.b){const d=B[p.t],q=(d.learn||d.care)?.[p.l];if(!q||!linked(p))continue;const e=half(p)*F.pw*(ROBOT+(1-ROBOT)*(p.w||0));for(const b of S.b)if(Math.hypot(b.x-p.x,b.y-p.y)<=q)if(d.learn)b.k=Math.max(b.k,e);else b.h=1}
   if(S.era&&!SCENE&&S.folk.filter(f=>f.ill).length<ILL.max&&S.folk.length){const f=S.folk[Math.random()*S.folk.length|0];if(!f.ill&&f.act!=='exit'&&Math.random()<ILL.odds*dt*(mood(f)>0?.25:mood(f)<0?1:.5))fall(f)}
@@ -96,9 +102,9 @@ function play(dt){
   if(past(6))for(const f of team){if(f.act==='go')continue;f.act='wave';f.w=3.4}
   if(past(6.2))toast(`On respire sur ${S.name} !`);
   if(SCENE.t>9.4){for(const f of team)if(f.act==='hush'||f.act==='wave'){f.act='look';f.w=rnd(1,5)}SCENE=null}}
-const bare=f=>(S.free||SCENE&&SCENE.ids[0]===f.id&&SCENE.t>2)&&leafy(f); // sans casque ?
-function walk(dt){const late=stay()&&S.ev?.k!=='aurora';for(const f of all()){const o=f.o||0;f.o=Math.max(0,Math.min(1,o+(bare(f)?dt:-dt)/.9));if(f.act==='hush'){if(!SCENE&&!(RAIN&&RAIN.id===f.id&&RAIN.t<RAINT.calm)){f.act='look';f.w=1}continue}if(f.act==='build'){if(!(f.on&&at(...f.on)?.site)){f.act='wave';f.w=2.4}continue}if(f.act==='party'){if(S.ev?.k!=='party'&&!(RAIN&&!RAIN.soft&&RAIN.t<RAINT.calm+6)){f.act='look';f.w=rnd(.5,3)}continue}if(late&&f.w>7&&f.act!=='in'&&f.act!=='go')f.w=rnd(.5,7);
-  if(f.act==='exit'){if((f.w-=dt)<=0){f.act='go';f.next='wave';f.d=0;f.pts=[[BX+3.05,BY+1.45],[BX+2.35+f.k*.43,BY+1.86]];[f.x,f.y]=f.pts[0]}}
+const bare=f=>f.civ||(S.free||SCENE&&SCENE.ids[0]===f.id&&SCENE.t>2)&&leafy(f); // sans casque ?
+function walk(dt){const late=stay()&&S.ev?.k!=='aurora';for(const f of all()){if(S.era>1&&!f.civ&&f.act==='in')f.civ=1;const o=f.o||0;f.o=Math.max(0,Math.min(1,o+(bare(f)?dt:-dt)/.9));if(f.act==='hush'){if(!SCENE&&!(RAIN&&RAIN.id===f.id&&RAIN.t<RAINT.calm)){f.act='look';f.w=1}continue}if(f.act==='build'){if(!(f.on&&at(...f.on)?.site)){f.act='wave';f.w=2.4}continue}if(f.act==='party'){if(S.ev?.k!=='party'&&!(RAIN&&!RAIN.soft&&RAIN.t<RAINT.calm+6)){f.act='look';f.w=rnd(.5,3)}continue}if(late&&f.w>7&&f.act!=='in'&&f.act!=='go')f.w=rnd(.5,7);
+  if(f.act==='exit'){if((f.w-=dt)<=0){f.act='go';f.next='wave';f.d=0;const[dx,dy]=dock();f.pts=[[dx+1.05,dy+1.45],[dx+.35+f.k*.43,dy+1.86]];[f.x,f.y]=f.pts[0]}}
   else if(f.act==='go'){let d=f.d+=PACE*dt*(f.kid?1.25:f.ill?.5:mood(f)>0?1.12:mood(f)<0?.6:1),i=1;for(;i<f.pts.length;i++){const a=f.pts[i-1],b=f.pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<l){[f.x,f.y]=mix(a,b,d/l);const s=(b[0]-a[0])-(b[1]-a[1]);if(Math.abs(s)>.02)f.dir=Math.sign(s);break}d-=l}if(i>=f.pts.length){[f.x,f.y]=f.pts.at(-1);arrive(f)}}
   else if((f.w-=dt)<=0)decide(f)}}
 const DOING={party:'fait la fête',build:'travaille sur un chantier',hush:'vit un moment historique',work:'au travail',in:'au repos dans son logement',look:'en pause, admire le paysage',chat:'en pleine discussion',wave:'salue la planète',exit:'descend de la navette'};

@@ -7,6 +7,7 @@ Tout est en français, y compris les réponses à l'utilisateur : simples, court
 
 - **Discuter avant de créer.** Une nouvelle idée de jeu se discute ; on crée après son feu vert. Une demande directe (« je veut que… », « enlève… ») vaut feu vert.
 - **Commit, push et merge à chaque changement.** Une branche par changement, une pull request, puis merge dans `main` une fois testé. Ne jamais laisser de travail non poussé.
+- Fusionner en local (`git merge --no-ff` de la branche dans `main`, puis `git push`), jamais avec `gh pr merge` : GitHub y publierait l'e-mail personnel. La PR passe toute seule à « fusionnée ».
 - **Claude gère tout dans GitHub et Supabase** (connecteur MCP Supabase pour la base, les règles d'accès et les migrations).
 - **Si l'utilisateur doit faire quelque chose lui-même, le guider clic par clic** : une étape par ligne, le nom exact du bouton, le lien direct. Lui seul saisit ses mots de passe, clés et codes.
 - **Ponytail est toujours actif** : le code le plus simple qui marche en entier. Plugin déclaré dans `.claude/settings.json`, règles dans `.claude/rules/ponytail.md`. Il guide la façon de coder ; les décisions de jeu ci-dessous restent prioritaires.
@@ -25,12 +26,13 @@ Tout est en français, y compris les réponses à l'utilisateur : simples, court
 - Sol, dessous de la planète, globe et ciel gardent des couleurs accordées.
 - La planète est une vraie sphère, sans bord ni coupure : presque plate de près, ronde de loin, zoom continu. La ville en occupe une petite partie ; d'autres villages et villes viendront ailleurs sur la même planète.
 - Chapitres : 1 hameau → première pluie (fait) ; 2 village → première naissance ; 3 ville ; 4 mégapole. Le terrain grandit à chaque chapitre : 20 cases de large, puis 28 après la première pluie (`S.wide`, rayons dans `RAYS`). La grille fait toujours 28 ; `recentre()` convertit les anciennes parties.
-- Après la pluie : forêt (arbres coupés puis repoussés, `S.cut` ; construire dans la forêt retire l'arbre pour de bon, `S.clear`), rivière et lac (ponts en bois automatiques), bois non vendable, scierie, place du village 2 × 2 en trois étapes. Jamais de crue ni de forêt qui disparaît.
+- Après la pluie : forêt (arbres coupés puis repoussés, `S.cut` ; construire dans la forêt retire l'arbre pour de bon, `S.clear`), rivière et lac (ponts en bois automatiques), bois non vendable, scierie, place du village en trois étapes (place, fontaine, marché). La place (4 × 2) remplace la base et sa piste au même endroit ; il faut d'abord un port volant (3 × 3, offert) hors de la ville, où se pose la navette (`dock()`). Quand la place ouvre, `S.era=2` : le hameau devient un village et les habitants quittent la combinaison (`f.civ`, `outfit(f)`). L'ancienne place 2 × 2 est remboursée au chargement (`oldPlaza`). Jamais de crue ni de forêt qui disparaît.
 
 ## Organisation
 
 - `index.html`, `css/style.css`
 - `js/reglages.js` : tout l'équilibrage. Les autres fichiers de `js/` sont rangés par sujet ; `js/dessin/` contient l'affichage.
+- `js/dessin/village.js` : place, port volant, vêtements ; les grands bâtiments sont découpés en petites images pour que les habitants passent devant ou derrière.
 - `js/dessin/monde.js` : la planète (relief tiré de la graine, sol en WebGL, caméra `cam.lo`/`cam.la`/`cam.z`). `P(x,y,z)` place un point de la grille sur la sphère ; `toSpot` fait l'inverse.
 - Les fichiers `js/` partagent les mêmes variables et se chargent dans l'ordre de `index.html` : ne pas donner deux fois le même nom.
 - `index.html?vitrine` : ville de démonstration au maximum, avec sa propre sauvegarde.
