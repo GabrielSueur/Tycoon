@@ -58,6 +58,7 @@ function oldPlaza(o){if(o.v)return;o.v=2;const b=o.b.find(b=>b.t==='plaza');if(o
 /* parties d'avant les pompes : les foreuses dont la glace a déjà fondu deviennent des pompes, pour ne pas manquer d'eau d'un coup */
 function oldDrills(o){if(o.v<3){o.v=3;for(const b of o.b)if(b.t==='drill'&&o.soil?.[key(b.x,b.y)]>=1){b.pump=1;if(b.site?.pump)b.site=null}}}
 /* trois objectifs se sont glissés dans la liste : la naissance, le potager, la boulangerie */
-function oldGoals(o){if(o.v<4){o.v=4;o.goal+=(o.goal>23)+(o.goal>32)+(o.goal>34);if(o.kids?.length)o.seen={...o.seen,bus:1}}}
+function oldGoals(o){if(o.v<4){o.v=4;o.goal+=(o.goal>23)+(o.goal>32)+(o.goal>34);if(o.kids?.length)o.seen={...o.seen,bus:1}}
+  if(VITRINE&&!Object.keys(o.fauna||{}).length){o.fauna={};for(const k in FAUNA)if(o.wide||!['poisson','cerf'].includes(k))o.fauna[k]=1}} // les villes de démonstration déjà ouvertes montrent tout de suite leurs animaux
 const nearBase=(x,y,m)=>x>=BX-m&&x<BX+4+m&&y>=BY-m&&y<BY+2+m;
 
