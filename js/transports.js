@@ -1,6 +1,6 @@
 // Robots, ventes et navette
 /* robots porteurs : le stock ne monte qu'à la livraison */
-const cargo=b=>{const m=B[b.t].make||{};return m.metal?'metal':m.glass?'glass':m.water?'ice':''};
+const cargo=b=>{const m=B[b.t].make||{};return m.metal?'metal':m.glass?'glass':m.water?'ice':m.wood?'wood':''};
 const stock=k=>k==='ice'?'water':k; // la glace livrée devient de l'eau
 const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],ctr=(x,y)=>[x+.5,y+.5];
 let FX=[];
@@ -9,7 +9,7 @@ function dig(o){ // robot de sable : de la verrerie la moins remplie vers une ca
   const b=S.b.filter(b=>cargo(b)==='glass'&&linked(b)&&(b.s??6)<full(b)*.6&&!S.bots.some(z=>z.k==='sand'&&z.pts&&z.hx===b.x&&z.hy===b.y)).sort((a,b)=>a.s/full(a)-b.s/full(b))[0];if(!b)return;
   const c=[];for(let y=b.y-4;y<=b.y+4;y++)for(let x=b.x-4;x<=b.x+4;x++){const d=Math.hypot(x-b.x,y-b.y);if(inside(x,y)&&d>1.2&&d<4.2&&!G[key(x,y)].k&&!block(x,y))c.push([d+Math.random()*1.5+(S.soil[key(x,y)]>=2?4:0),x,y])}
   c.sort((a,b)=>a[0]-b[0]);
-  for(const[,x,y]of c.slice(0,4)){const to=corners(x,y),p=way(corners(b.x,b.y).map(n=>[n,0]),n=>to.includes(n)?.7:undefined,stroll);if(!p||p.length>9)continue;
+  for(const[,x,y]of c.slice(0,4)){const to=corners(x,y),p=way(around(b).map(n=>[n,0]),n=>to.includes(n)?.7:undefined,stroll);if(!p||p.length>9)continue;
     const q=p.map(n=>[nx_(n),ny_(n)]),pts=[mix(q[0],ctr(b.x,b.y),.15),...q,ctr(x,y)];
     return Object.assign(o,{pts,len:lenOf(pts),d:0,ph:0,n:0,x,y,hx:b.x,hy:b.y})}
   b.s=full(b)} // verrerie enclavée : jamais bloquée
@@ -19,7 +19,7 @@ function plan(o){ // choisit une destination et un trajet aller, de la base vers
     c.sort((a,b)=>a[0]-b[0]);const t=c[Math.random()*Math.min(o.res==='metal'?5:30,c.length)|0];if(!t)return;from=[t[1],t[2]];tip=1}
   else{const b=o.k==='site'?sites().filter(b=>linked(b)&&b.site.d-b.site.t>3).sort((p,q)=>S.bots.filter(z=>z.pts&&z.k==='site'&&z.x===p.x&&z.y===p.y).length-S.bots.filter(z=>z.pts&&z.k==='site'&&z.x===q.x&&z.y===q.y).length)[0]:S.b.filter(b=>cargo(b)&&(b.q||0)>=3&&linked(b)&&S[stock(cargo(b))]<F.store&&!S.bots.some(z=>z.k==='haul'&&z.pts&&z.x===b.x&&z.y===b.y)).sort((a,b)=>b.q-a.q)[0];if(!b)return;
     from=[b.x,b.y];o.res=o.k==='site'?(o.res==='metal'?'glass':'metal'):cargo(b);tip=.12}
-  const to=corners(...from);p=way(RIMN.map(n=>[n,0]),n=>to.includes(n)?.1:undefined,o.k==='scout'?stroll:only);if(!p)return;
+  const q=at(...from),to=q?around(q):corners(...from);p=way(RIMN.map(n=>[n,0]),n=>to.includes(n)?.1:undefined,o.k==='scout'?stroll:only);if(!p)return;
   const pts=p.map(n=>[nx_(n),ny_(n)]);if(pts.length<2)pts.unshift(mix(pts[0],[BX+2,BY+1],.12));pts.push(mix(pts.at(-1),ctr(...from),tip));
   Object.assign(o,{pts,len:lenOf(pts),d:0,ph:0,n:o.k==='site'?1:0,x:from[0],y:from[1]})}
 function where(o){let d=Math.max(0,Math.min(o.len,o.d));for(let i=1;i<o.pts.length;i++){const a=o.pts[i-1],b=o.pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l||i===o.pts.length-1){const t=l?Math.min(1,d/l):0,q=o.ph===2?-1:1;return[...mix(a,b,t),q*((b[0]-a[0])-(b[1]-a[1]))]}d-=l}return[...o.pts[0],1]}
@@ -54,9 +54,9 @@ const fare=()=>S.landed?Math.round(SHIP.cost*SHIP.grow**S.flights):0;
 const boarding=()=>S.landed?[[F.home>=S.pop+CREW,`${CREW} places libres (${Math.max(0,F.home-S.pop)})`],[S.money>=fare(),'','money',fare()]]:checks();
 const canFly=()=>!film()&&S.ship===null&&!S.bus&&boarding().every(c=>c[0]);
 function land(){ // les colons descendent un par un
-  if(S.era){const n=Math.min(S.bus?3:2,KIDS-S.kids.length);for(let i=0;i<n;i++)S.kids.push(Object.assign(person(),{kid:1,m:.9,act:'exit',k:S.bus?i:3.5+i*.4,w:(S.bus?.5:3.4)+i*.75,x:12.05,y:10.45}))}
+  if(S.era){const n=Math.min(S.bus?3:2,KIDS-S.kids.length);for(let i=0;i<n;i++)S.kids.push(Object.assign(person(),{kid:1,m:.9,act:'exit',k:S.bus?i:3.5+i*.4,w:(S.bus?.5:3.4)+i*.75,x:BX+3.05,y:BY+1.45}))}
   if(S.bus){S.bus=false;FOLLOW={ids:S.kids.map(f=>f.id),t:9};return toast(`${S.kids.map(f=>f.name).join(', ')} : les premiers enfants de ${S.name} !`)}
-  const crew=[];for(let k=0;k<CREW&&S.folk.length<CROWD;k++){const f=person();Object.assign(f,{act:'exit',k,w:.5+k*.75,x:12.05,y:10.45});S.folk.push(f);crew.push(f)}
+  const crew=[];for(let k=0;k<CREW&&S.folk.length<CROWD;k++){const f=person();Object.assign(f,{act:'exit',k,w:.5+k*.75,x:BX+3.05,y:BY+1.45});S.folk.push(f);crew.push(f)}
   S.pop+=CREW;const first=!S.landed;S.landed=true;staff();
   if(first&&crew.length){FOLLOW={ids:crew.map(f=>f.id),t:11};if(cam.z<1.7)cam.z=1.7}
   const n=crew.map(f=>f.name);toast(first?`Premiers pas sur ${S.name} ! Bienvenue à ${n.slice(0,-1).join(', ')} et ${n.at(-1)}.`:n.length?`Bienvenue à ${n.length>1?n.slice(0,-1).join(', ')+' et ':''}${n.at(-1)} !`:`${CREW} nouveaux colons arrivent.`)}

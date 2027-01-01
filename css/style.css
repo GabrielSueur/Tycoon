@@ -20,6 +20,7 @@ svg.i{width:18px;height:18px;flex:none;vertical-align:-3px}
 #res .main{display:flex;justify-content:space-between;gap:6px;font-size:17px;align-items:center}
 #res .main svg.i{width:16px;height:16px}
 #res .main span{white-space:nowrap}
+#res .main:has(>span:nth-child(6)){letter-spacing:-.03em;gap:5px}
 @media(max-width:420px){#res .main:has(>span:nth-child(5)){font-size:16px;gap:8px;letter-spacing:-.02em}#res .main:has(>span:nth-child(5)) svg.i{width:14px;height:14px}}
 #res{position:relative}#res .low{position:absolute;right:14px;top:calc(100% - 9px);display:flex;gap:6px;z-index:1}#res .low span{background:#fff;border:2px solid var(--red);color:var(--red);border-radius:12px;padding:0 8px;font-size:14px;line-height:20px}#res .low svg.i{width:13px;height:13px;vertical-align:-2px}
 #res small{font-size:14px;color:var(--soft)}
@@ -41,6 +42,7 @@ svg.i{width:18px;height:18px;flex:none;vertical-align:-3px}
 #sheet{padding:10px}
 .cards{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .cards.five{gap:5px}.cards.five .card{flex-basis:60px}.cards.five .cost{flex-direction:column;align-items:center;gap:0}.cards.five canvas{width:62px;height:52px}
+.cards.six{gap:4px}.cards.six .card{flex-basis:52px;font-size:13px}.cards.six canvas{width:54px;height:45px}.cards.six .cost{font-size:14px}
 .card{align-content:start;flex:1 0 76px;max-width:130px;padding:4px 2px 8px;display:grid;justify-items:center;background:#fbeee4;font-size:14px;gap:1px}
 .card canvas{width:72px;height:60px}
 .card small{font-size:13px;color:var(--soft);font-weight:600}

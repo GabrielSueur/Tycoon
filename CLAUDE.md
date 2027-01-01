@@ -24,7 +24,8 @@ Tout est en français, y compris les réponses à l'utilisateur : simples, court
 - Besoins en vert ou rouge (« 450/36 »), sans conseil ni durée estimée.
 - Sol, dessous de la planète, globe et ciel gardent des couleurs accordées.
 - La planète est une vraie sphère, sans bord ni coupure : presque plate de près, ronde de loin, zoom continu. La ville en occupe une petite partie ; d'autres villages et villes viendront ailleurs sur la même planète.
-- Chapitres : 1 hameau → première pluie (fait) ; 2 village → première naissance ; 3 ville ; 4 mégapole. Le terrain grandit à chaque chapitre.
+- Chapitres : 1 hameau → première pluie (fait) ; 2 village → première naissance ; 3 ville ; 4 mégapole. Le terrain grandit à chaque chapitre : 20 cases de large, puis 28 après la première pluie (`S.wide`, rayons dans `RAYS`). La grille fait toujours 28 ; `recentre()` convertit les anciennes parties.
+- Après la pluie : forêt (arbres coupés puis repoussés, `S.cut` ; construire dans la forêt retire l'arbre pour de bon, `S.clear`), rivière et lac (ponts en bois automatiques), bois non vendable, scierie, place du village 2 × 2 en trois étapes. Jamais de crue ni de forêt qui disparaît.
 
 ## Organisation
 
@@ -33,6 +34,7 @@ Tout est en français, y compris les réponses à l'utilisateur : simples, court
 - `js/dessin/monde.js` : la planète (relief tiré de la graine, sol en WebGL, caméra `cam.lo`/`cam.la`/`cam.z`). `P(x,y,z)` place un point de la grille sur la sphère ; `toSpot` fait l'inverse.
 - Les fichiers `js/` partagent les mêmes variables et se chargent dans l'ordre de `index.html` : ne pas donner deux fois le même nom.
 - `index.html?vitrine` : ville de démonstration au maximum, avec sa propre sauvegarde.
+- `index.html?village` : ville moyenne juste après la première pluie, pour essayer le chapitre 2, avec sa propre sauvegarde.
 - `tests/robot.html` : robot joueur. Dans la console : `go(5, 95)` joue 95 minutes, `seul(2, 24, 40)` teste une partie où l'on ne construit plus. `bad` doit être vide et `lost` à 0.
 - Jeu en ligne : https://gabrielsueur.github.io/Tycoon/ (branche `main`, publiée toute seule après chaque merge).
 - `gh` est installé dans `~/.local/bin`.

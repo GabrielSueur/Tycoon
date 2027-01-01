@@ -8,6 +8,14 @@ function survey(){let t=0,w=0,v=0,f=0;LAND=0;for(let y=0;y<N;y++)for(let x=0;x<N
 /* l'herbe adulte avance d'elle-même, case par case, à partir des zones entretenues, sans jamais s'arrêter : plus l'air est bon et plus elle en est proche, plus elle va vite */
 function wild(own){const d=new Int8Array(N*N),far=40;let q=[];for(let k=0;k<N*N;k++)if(own(k))q.push(k);const home=new Set(q);
   for(let n=1;n<=far;n++){const z=[];for(const k of q)for(const[a,b]of NEAR){const x=k%N+a,y=(k/N|0)+b;if(!inside(x,y)||isBase(x,y))continue;const m=key(x,y);if(d[m]||home.has(m))continue;d[m]=n;z.push(m)}q=z}return d}
+/* forêt : la scierie coupe l'arbre le plus proche, qui repousse ; S.cut garde la pousse (0 à 1) des arbres coupés */
+let FELL=[];const treeUp=k=>S.cut[k]===undefined&&!at(k%N,k/N|0);
+const trees=b=>S.wide?FOR.filter(k=>treeUp(k)&&Math.hypot(k%N-b.x,(k/N|0)-b.y)<=B.saw.cut):[];
+function fell(b){const k=trees(b).sort((p,q)=>Math.hypot(p%N-b.x,(p/N|0)-b.y)-Math.hypot(q%N-b.x,(q/N|0)-b.y))[0];if(k!==undefined){S.cut[k]=0;FELL.push({k,t:0})}}
+const regrow=dt=>{for(const k in S.cut)if((S.cut[k]+=dt/TREE.grow)>=1)delete S.cut[k]};
+/* le village : le terrain s'élargit sous les yeux du joueur */
+let GROW=null;
+function widen(){S.wide=true;RAY=RAYS[1];for(let k=0;k<N*N;k++)if(inside(k%N,k/N|0)&&far_(k%N,k/N|0)>RAYS[0])S.soil[k]=Math.max(S.soil[k],4.4);makeWild();survey();paintLife();ROADS=null;GROW={t:0};toast('Le terrain s’agrandit : une forêt, une rivière et un lac !')}
 let SPROUT=[]; // cases qui viennent de verdir : quelques feuilles s'envolent
 function bloom(dt){
   const hot=new Set(),hotOk=new Set(),wet=new Set(),wetOk=new Set();

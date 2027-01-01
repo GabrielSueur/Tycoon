@@ -18,6 +18,6 @@ function rain(dt){const w=RAIN.t;RAIN.t+=dt;RAIN.dt=dt;const t=RAIN.t,past=v=>w<
   if(past(RAINT.card)){wetAll(99);survey()}
   if(t>RAINT.end)RAIN=null;
   if(!RAIN||RAIN.own||t>RAINT.card)return; // caméra : la station, toute la planète, un visage, puis on recule
-  const h=S.folk.find(f=>f.id===RAIN.id),wide=Math.min(.8,W/(N*TW*1.25)),near=t>RAINT.close&&t<RAINT.pour+2.5&&h,[a,b]=near?[h.x,h.y]:t<RAINT.wide?[RAIN.x+.5,RAIN.y+.5]:[MID,MID],z=near?2.5:t<RAINT.wide?1.9:t<RAINT.close?wide*1.15:wide,k=1-Math.exp(-dt*(near?2.2:1.3));
+  const h=S.folk.find(f=>f.id===RAIN.id),wide=Math.min(.8,W/(RAYS[0]*2*TW*1.25)),near=t>RAINT.close&&t<RAINT.pour+2.5&&h,[a,b]=near?[h.x,h.y]:t<RAINT.wide?[RAIN.x+.5,RAIN.y+.5]:[MID,MID],z=near?2.5:t<RAINT.wide?1.9:t<RAINT.close?wide*1.15:wide,k=1-Math.exp(-dt*(near?2.2:1.3));
   glide(a,b,k);cam.z*=(z/cam.z)**k}
 const SKY=()=>{if(!RAIN)return null;const t=RAIN.t;return RAIN.soft?{cloud:ease(0,7,t)*(1-ease(28,36,t))*.7,fall:ease(6,10,t)*(1-ease(24,31,t))*.6,bow:0}:{cloud:ease(2.5,11,t)*(1-ease(RAINT.calm,RAINT.calm+8,t)),fall:ease(RAINT.pour,RAINT.pour+5,t)*(1-ease(RAINT.calm-1,RAINT.calm+4,t)),bow:ease(RAINT.calm+2,RAINT.calm+7,t)*(1-ease(RAINT.end-5,RAINT.end,t))}};
