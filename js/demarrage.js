@@ -3,16 +3,17 @@
 let CAP=2;const size=()=>{W=innerWidth;H=innerHeight;DPR=Math.min(CAP,devicePixelRatio||1);SPR.clear();cv.width=W*DPR;cv.height=H*DPR};addEventListener('resize',size);
 function start(d){
   let old=d?.game;if(!old)try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
-  if(VITRINE&&!old?.name)old=vitrine();
-  if(old&&Array.isArray(old.b)&&old.name){S={...fresh(old.seed),...old};if(typeof S.keep==='number')S.keep={metal:S.keep,glass:S.keep};if(!old.soil&&S.goal>8)S.goal++;if(old.era===undefined&&S.goal>20)S.goal=20;for(const f of S.folk)if(f.act==='hush'){f.act='look';f.w=1}} // l'objectif « batterie » s'est ajouté en 9e position
+  if(VITRINE&&!old?.name)old=vitrine(VITRINE==='village');
+  if(old&&Array.isArray(old.b)&&old.name){recentre(old);S={...fresh(old.seed),...old};if(typeof S.keep==='number')S.keep={metal:S.keep,glass:S.keep};if(!old.soil&&S.goal>8)S.goal++;if(old.era===undefined&&S.goal>20)S.goal=20;for(const f of S.folk)if(f.act==='hush'){f.act='look';f.w=1}} // l'objectif « batterie » s'est ajouté en 9e position
   else naming=true;
-  relink();if(S.roads){reroad(S.roads);delete S.roads}staff();makeMap();size();look(9.5,9.5);cam.z=Math.min(1.5,Math.max(1.05,W/360));if(S.rained&&!S.chap){RAIN={x:0,y:0,dt:0};wetAll(99);RAIN=null;survey()}F=flow();ui();midY=mid();aimCam();
+  RAY=RAYS[S.wide?1:0];
+  relink();if(S.roads){reroad(S.roads);delete S.roads}staff();makeMap();size();look(MID-.5,MID-.5);cam.z=Math.min(1.5,Math.max(1.05,W/360));if(S.rained&&!S.chap){RAIN={x:0,y:0,dt:0};wetAll(99);RAIN=null;survey()}F=flow();if(S.chap&&!S.wide)widen();ui();midY=mid();aimCam();
   if(!naming)toast(`${S.name} est en pause, là où vous l'aviez laissée.`);
   let t0=performance.now(),acc=0,anim=0,since=0,slow=.016,tuned=performance.now(),before=0,tries=0;
   const loop=now=>{const dt=Math.min(.25,(now-t0)/1000);t0=now;anim+=dt;if(speed)AT+=dt;
     if(dt<.12){slow=slow*.96+dt*.04;if(tries<3&&now-tuned>3000){if(slow>.0235){if(before&&slow>before*.93){CAP=2;tries=9;size()}else if(CAP>1.4){before=slow;CAP=Math.max(1.4,Math.min(CAP,DPR)-.3);tries++;size()}}tuned=now}} // si l'appareil peine, l'image s'allège un peu ; si cela n'aide pas, elle redevient nette
     if(speed){tick(dt*speed)}for(const f of FX)f.t+=dt;FX=FX.filter(f=>f.t<1.8);if(COINS.length){for(const q of COINS)q.t+=dt;COINS=COINS.filter(q=>q.t<3)}
-    if((acc+=dt)>.25){acc=0;ui()}if((since+=dt)>5){since=0;save()}travel(dt);
+    if((acc+=dt)>.25){acc=0;ui()}if((since+=dt)>5){since=0;save()}travel(dt);if(GROW){GROW.t+=dt;if(GROW.t<3&&!mode&&!space){glide(MID,MID,.05);const z=Math.max(.42,Math.min(1,W/(RAY*2*TW*1.15)));cam.z*=(z/cam.z)**.045}if(GROW.t>6)GROW=null}
     if(FOLLOW){const q=all().filter(f=>FOLLOW.ids.includes(f.id));if((FOLLOW.t-=dt)<=0||!q.length||mode||space)FOLLOW=null;else{glide(q.reduce((n,f)=>n+f.x,0)/q.length,q.reduce((n,f)=>n+f.y,0)/q.length,.06);if(FOLLOW.z)cam.z+=(FOLLOW.z-cam.z)*.03;if(FOLLOW.z&&!SCENE)FOLLOW=null}}
     frame(anim);requestAnimationFrame(loop)};
   requestAnimationFrame(loop);

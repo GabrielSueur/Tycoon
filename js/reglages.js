@@ -1,7 +1,8 @@
 // Équilibrage : tous les chiffres du jeu
 /* ================= RÉGLAGES : tout l'équilibrage est ici =================
+   N : côté de la grille ; RAYS : rayon du terrain constructible (en cases) au chapitre 1, puis au village.
    Valeurs par seconde, en vitesse ×1. MULT / USE : effet des niveaux 1, 2, 3. */
-const N=20, MULT=[0,1,2,3.5,3.5], USE=[0,1,1.5,2,2], UPCOST=[0,0,2.5,4.5], SPENT=[0,1,3,7,7];
+const N=28, RAYS=[10,14], MULT=[0,1,2,3.5,3.5], USE=[0,1,1.5,2,2], UPCOST=[0,0,2.5,4.5], SPENT=[0,1,3,7,7];
 const EAT=.08, WAGE=.125, CORE=4, CREW=4, ROAD=4, HOOK=5, STORE=300, GRACE=20, ROBOT=.5; // WAGE : impôt en € par seconde et par travailleur, versé chaque matin ; ROAD : métal par tronçon (la longueur d'une case), HOOK : métal par branchement, ROBOT : rendement sans colon
 const START={metal:110,glass:30,water:10,food:10};
 const BASE={energy:3,metal:.4,glass:.2,water:.4,food:.4};
@@ -16,6 +17,7 @@ const B={
  mine:{name:'Mine de métal',short:'Mine',fam:'res',metal:25,glass:0,make:{metal:.65},use:2,jobs:2,on:'ore'},
  kiln:{name:'Verrerie',short:'Verrerie',fam:'res',metal:30,glass:0,make:{glass:.6},use:3,jobs:1},
  drill:{name:'Foreuse à glace',short:'Foreuse',fam:'res',metal:35,glass:0,make:{water:1},use:2,jobs:1,on:'ice'},
+ saw:{name:'Scierie',short:'Scierie',fam:'res',metal:50,glass:20,money:150,make:{wood:.6},use:2,jobs:2,cut:4.2,chap:1},
  green:{name:'Serre',short:'Serre',fam:'vie',metal:15,glass:30,make:{food:1},drink:.5,use:2,jobs:1},
  module:{name:'Module',short:'Module',fam:'vie',metal:30,glass:10,home:[0,4,8,14,18],use:1},
  battery:{name:'Batterie',short:'Batterie',fam:'res',metal:30,glass:20,cap:360,late:1},
@@ -26,7 +28,11 @@ const B={
  park:{name:'Parc',short:'Parc',fam:'ser',metal:20,glass:10,money:200,joy:[0,3,4,5],era:1},
  school:{name:'École',short:'École',fam:'ser',metal:60,glass:40,money:500,learn:[0,4,6,8],use:2,jobs:1,era:1},
  clinic:{name:'Clinique',short:'Clinique',fam:'ser',metal:50,glass:60,money:600,care:[0,4,6,8],use:2,jobs:1,era:1},
+ plaza:{name:'Place du village',short:'Place',fam:'ser',size:2,metal:120,wood:80,money:800,merry:[0,.08,.14,.2],chap:1,one:1},
  station:{name:'Station météo',short:'Météo',fam:'pla',metal:150,glass:150,money:1500,use:3,jobs:1,era:1,uniq:1}};
+const PLAZA=[null,null,{metal:150,glass:150,wood:140,money:2000},{metal:250,glass:200,wood:240,money:4000}], MARKET_DAY=6; // place : prix de la fontaine, puis du marché ; € par habitant et par jour au marché
+const TREE={wood:8,grow:100,min:5}, BRIDGE=5; // bois par arbre, secondes pour repousser, arbres nécessaires pour poser une scierie ; bois par tronçon de pont
+const EVENING=[96,140]; // heures (en secondes du jour) où l'on se retrouve sur la place
 const RAINY=80; // planète vivante (%) à partir de laquelle la station peut appeler la pluie
 /* planète : reach = cases gagnées par seconde autour d'un bâtiment ; warm, wet, grass, bush = secondes pour changer d'état ;
    sick, heal = secondes pour jaunir et reverdir ; leaf = air produit par case d'herbe ; run = énergie minimale pour ne pas jaunir */
@@ -35,7 +41,7 @@ const LIFE={reach:.022,warm:8,wet:12,grass:14,bush:70,sick:25,heal:12,leaf:.0004
 const BREATH=50; // air (%) et planète vivante (%) pour enlever le casque
 const DAY={len:180,dusk:112,night:122,dawn:170,sun:.5,flow:6}; // secondes ; sun : solaire la nuit ; flow : énergie/s d'une batterie, à la charge comme à la décharge
 const SAND=12, DIGGERS=4; // réserve de sable d'une verrerie par niveau de rendement (1 sable = 1 verre), robots de sable au maximum
-const MOOD={happy:.68,sad:.32,down:.022,up:.012,view:3,leaves:6,park:.2,house:.1,care:.1,feast:.3,best:1.1,worst:.8}; // moral de 0 à 1 ; view, leaves : rayon et cases d'herbe pour être comblé ; best, worst : rendement ; park, house : bonus d'un parc proche, d'une maison
+const MOOD={happy:.68,sad:.32,down:.022,up:.012,view:3,leaves:6,park:.2,house:.1,care:.1,shore:.1,feast:.3,best:1.1,worst:.8}; // moral de 0 à 1 ; view, leaves : rayon et cases d'herbe pour être comblé ; best, worst : rendement ; park, house : bonus d'un parc proche, d'une maison
 const EDU={boost:1.2,time:90}, KIDS=8; // école : rendement d'un colon formé, durée de formation (s) ; enfants au maximum
 const ILL={odds:.01,max:2,rest:120,cure:[0,20,15,10]}; // maladie : risque par seconde, malades à la fois, guérison seul, guérison à la clinique (s)
 const EVENTS={first:150,gap:[200,300],meteor:9,aurora:30,storm:52,party:46,loot:15,fix:80}; // événements : attentes et durées (s), métal par météorite, métal pour réparer le vaisseau
@@ -44,8 +50,8 @@ const DOCK={land:4,go:9,end:12}; // navette : atterrissage, départ, fin (second
 const TRIP={scout:1.2,sand:1.2,haul:1.8,site:1.8,dig:2.6,load:1.2,max:9}; // robots porteurs : vitesses (cases/s), durées (s), nombre maximal
 const CRATE={every:5,min:4,pick:1.3,end:3.6}; // ventes : délai entre deux caisses, taille minimale, moment du chargement, fin du vol
 const FAM=[['res','Matériaux'],['vie','Vie'],['ser','Services'],['pla','Planète']];
-const WORD={energy:'énergie',metal:'métal',glass:'verre',water:'eau',food:'nourriture',ice:'glace'};
-const SOIL={ore:'Gisement de métal : une mine peut s’installer ici.',ice:'Glace : une foreuse peut s’installer ici.',fault:'Faille chaude : un chauffage peut s’installer ici.',rock:'Rocher : impossible de construire ici.'};
+const WORD={energy:'énergie',wood:'bois',metal:'métal',glass:'verre',water:'eau',food:'nourriture',ice:'glace'};
+const SOIL={eau:'L’eau : une route peut la franchir grâce à un pont en bois.',ore:'Gisement de métal : une mine peut s’installer ici.',ice:'Glace : une foreuse peut s’installer ici.',fault:'Faille chaude : un chauffage peut s’installer ici.',rock:'Rocher : impossible de construire ici.'};
 const has=(t,n=1)=>()=>[S.b.filter(b=>b.t===t&&linked(b)).length,n];
 const KEEP=[-1,50,100,200]; // réserve gardée par le comptoir, -1 : pas de vente
 const houses=()=>S.b.filter(b=>b.l>3).length;
@@ -81,7 +87,15 @@ const GOALS=[
  ['Former 10 colons',()=>[S.folk.filter(f=>f.ed>=1).length,10],{metal:150,money:500}],
  ['Construire la station météo',has('station'),{money:300}],
  ['Planète vivante à 80 %',()=>[Math.floor(LV.all),RAINY],{metal:150,glass:150}],
- ['Toucher la station pour appeler la pluie',()=>[S.chap?1:0,1],{money:1000}]];
+ ['Toucher la station pour appeler la pluie',()=>[S.chap?1:0,1],{money:1000}],
+ ['Installer une scierie près de la forêt',has('saw'),{metal:60,glass:40}],
+ ['Mettre 100 bois en réserve',()=>[Math.floor(S.wood),100],{money:400}],
+ ['Paver la place du village',()=>[square(),1],{wood:40,money:300}],
+ ['Franchir l’eau avec un pont',()=>[S.paths.some(wet)?1:0,1],{metal:80,glass:40}],
+ ['Ajouter une fontaine à la place',()=>[square(),2],{wood:60,money:500}],
+ ['Ouvrir le marché sur la place',()=>[square(),3],{metal:150,money:1000}]];
+const CHAP1=31; // nombre d'objectifs du chapitre 1
+const square=()=>S.b.find(b=>b.t==='plaza')?.l||0;
 const STEP1=14; // nombre d'objectifs de l'étape 1
 const prize=g=>Object.entries(g).map(([k,v])=>`+${v} ${k==='money'?'€':WORD[k]}`).join(', ');
 

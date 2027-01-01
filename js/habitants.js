@@ -9,7 +9,7 @@ const RAINT={wide:3,close:10,drop:12.4,pour:14,wave:15,calm:33,card:44,end:56}; 
 let SCENE=null; // la scène du premier souffle
 let FOLLOW=null;const rnd=(a,b)=>a+Math.random()*(b-a);
 function person(){const id=S.nid++,used=new Set(all().map(f=>f.name)),free=NAMES.filter(n=>!used.has(n));
-  return{id,name:free[Math.random()*free.length|0]||NAMES[id%NAMES.length],suit:id%SUITS.length,x:10.5,y:11.4,act:'look',w:rnd(.5,3),dir:1}}
+  return{id,name:free[Math.random()*free.length|0]||NAMES[id%NAMES.length],suit:id%SUITS.length,x:BX+1.5,y:BY+2.4,act:'look',w:rnd(.5,3),dir:1}}
 const same=(a,b)=>a&&b&&a[0]===b.x&&a[1]===b.y;
 function settle(){ // accorde la liste des colons avec la population, les postes et les logements
   const n=Math.min(CROWD,S.pop);while(S.folk.length>n)S.folk.pop();while(S.folk.length<n)S.folk.push(person());
@@ -30,8 +30,14 @@ function arrive(f){f.act=f.next==='hush'&&!SCENE?'look':f.next;f.pts=null;
   if(f.act==='work'||f.act==='build')f.dir=1;f.w=rnd(...(f.kid&&f.act==='look'?[.6,2.4]:TIME[f.act]||TIME.look))}
 const owl=f=>f.id%5===0; // ceux qui veillent pour regarder les étoiles
 const stay=()=>night()>.5||dust()>.5; // la nuit et pendant une tempête, on rentre
+const agora=()=>{const q=S.clock%DAY.len;if(q<EVENING[0]||q>EVENING[1]||dust()>.3||S.ev?.k==='aurora')return null;const b=S.b.find(b=>b.t==='plaza'&&linked(b));return b&&all().filter(f=>{const[x,y]=f.pts?.at(-1)||[f.x,f.y];return x>b.x&&x<b.x+2&&y>b.y&&y<b.y+2}).length<14?b:null}; // la place, à l'heure où l'on s'y retrouve, tant qu'il y a de la place
+function gather(f,b){ // le soir : on flâne et on discute sur la place
+  const on=p=>p.x>b.x&&p.x<b.x+2&&p.y>b.y&&p.y<b.y+2,p=!f.kid&&on(f)&&S.folk.find(p=>p!==f&&p.act==='look'&&p.w>2&&on(p)&&Math.hypot(p.x-f.x,p.y-f.y)<1);
+  if(p&&Math.random()<.5){f.pal=p.id;return goTo(f,p.x+(p.x>b.x+1?-.24:.24),p.y,'chat')}
+  const a=Math.random()*6.28,d=rnd(.55,.93);goTo(f,b.x+1+Math.cos(a)*d,b.y+1+Math.sin(a)*d,'look')}
 function kid(f){ // enfants : classe le matin, jeux au parc, puis dodo
   const homes=S.b.filter(b=>b.t==='module'&&linked(b)),h=homes[f.id%homes.length],sc=S.b.filter(b=>b.t==='school'&&linked(b)),c=sc[f.id%sc.length],inn=b=>{if(f.act==='in'&&same(f.bed,b)){f.w=rnd(3,6);return}f.bed=[b.x,b.y];goTo(f,b.x+.5,b.y+1,'in',[b.x,b.y])};
+  const pz=agora();if(pz)return gather(f,pz);
   if(stay()){if(h)return inn(h);f.w=5;return}
   if(c&&S.clock%DAY.len<62)return inn(c);
   const pk=S.b.filter(b=>b.t==='park'&&linked(b)),q=pk[f.id%Math.max(1,pk.length)]||c||h;if(!q){f.w=3;return}
@@ -41,11 +47,13 @@ function decide(f){if(f.kid)return kid(f);const was=f.act,b=f.j&&at(...f.j),h=f.
   if(f.ill){const c=S.b.filter(b=>b.t==='clinic'&&linked(b)).sort((p,q)=>Math.hypot(p.x-f.x,p.y-f.y)-Math.hypot(q.x-f.x,q.y-f.y))[0]||h;if(!c){f.act='look';f.w=5;return}if(was==='in'&&same(f.bed,c)){f.w=4;return}f.bed=[c.x,c.y];return goTo(f,c.x+.5,c.y+1,'in',[c.x,c.y])}
   if(S.ev?.k==='aurora'){if(was==='in'&&h&&f.id%3)return goTo(f,h.x+rnd(.1,.9),h.y+1.25,'look');f.w=was==='in'?6:Math.max(1,EVENTS.aurora-S.ev.t);if(was!=='in')f.act='look';return}
   if(dust()>.5&&h){if(was!=='in')return goTo(f,h.x+.5,h.y+1,'in',[h.x,h.y]);f.w=rnd(3,6);return}
+  const pz=f.id%4&&agora();if(pz)return gather(f,pz);
   if(night()>.5&&h&&!owl(f)&&was!=='wave'){if(was!=='in')return goTo(f,h.x+.5,h.y+1,'in',[h.x,h.y]);f.w=rnd(4,10);return}
   if(night()>.5&&owl(f)&&was==='work'){f.act='look';f.w=.2;return}
   if(b&&was!=='work'&&was!=='wave'&&!(night()>.5&&owl(f)))return goTo(f,b.x+.3+f.slot*.4,b.y+1.02,'work',[b.x,b.y]);
   if(h&&(was==='wave'||was!=='in'&&Math.random()<.35))return goTo(f,h.x+.5,h.y+1,'in',[h.x,h.y]);
   const pk=S.b.filter(b=>b.t==='park'&&linked(b)&&Math.hypot(b.x-f.x,b.y-f.y)<9);if(pk.length&&Math.random()<.4){const b=pk[Math.random()*pk.length|0];return goTo(f,b.x+rnd(.2,.8),b.y+rnd(.62,.92),'look',[b.x,b.y])}
+  if(S.wide&&Math.random()<.3){const c=BANK.filter(([x,y])=>!block(x,y)&&Math.hypot(x-f.x,y-f.y)<8),q=c[Math.random()*c.length|0];if(q)return goTo(f,q[0]+rnd(.25,.75),q[1]+rnd(.25,.75),'look')} // au bord de l'eau
   const p=S.folk.find(p=>p!==f&&p.act==='look'&&p.w>2.5&&Math.hypot(p.x-f.x,p.y-f.y)<6);
   if(p&&Math.random()<.65){f.pal=p.id;const o=[[.3,-.3],[.3,0],[0,.3],[-.3,0],[0,-.3]].find(([i,j])=>!wall(p.x+i,p.y+j,p.x+i,p.y+j))||[.3,0];return goTo(f,p.x+o[0],p.y+o[1],'chat')}
   const c=[],X=Math.floor(f.x),Y=Math.floor(f.y);for(let y=Y-3;y<=Y+3;y++)for(let x=X-3;x<=X+3;x++)if(inside(x,y)){if(!block(x,y)&&!G[key(x,y)].k&&!pond(x,y)){c.push([x+rnd(.2,.8),y+rnd(.2,.8)]);if(S.soil[key(x,y)]>=3)c.push(c.at(-1),c.at(-1))}if(L.has(node(x,y)))c.push([x+rnd(-.05,.05),y+rnd(-.05,.05)])}
@@ -57,18 +65,19 @@ const all=()=>[...S.folk,...S.kids];
 function fall(f){f.ill=1;f.pj=f.j;f.j=null;staff();if(f.act!=='go'||f.next!=='in')f.w=0;if(f.act==='go'){f.act='look';f.pts=null;f.w=0}if(f.act==='build'||f.act==='party')f.act='look'}
 function nurse(dt){for(const f of S.folk)if(f.ill){const c=f.act==='in'&&f.bed&&at(...f.bed);f.ill=Math.max(0,f.ill-dt/(c?.t==='clinic'&&linked(c)?ILL.cure[c.l]:ILL.rest));if(!f.ill){f.pj=null;f.bed=null;if(f.act==='in')f.w=.3;staff()}}}
 function feel(dt){ // moral : eau, nourriture, logement, verdure près du logement ou du travail
-  for(const b of S.b){b.v=0;zone(b,MOOD.view,k=>{if(S.soil[k]>=3&&S.sick[k]<.5)b.v++});b.j=0;b.n=0;b.p=0;b.k=0;b.h=0}
+  for(const b of S.b){b.v=0;zone(b,MOOD.view,k=>{if(S.soil[k]>=3&&S.sick[k]<.5)b.v++});b.j=0;b.n=0;b.p=0;b.k=0;b.h=0;b.o=S.wide&&BANK.some(([x,y])=>Math.hypot(x-b.x,y-b.y)<2.6)?1:0}
+  const joy=S.b.reduce((n,b)=>Math.max(n,b.t==='plaza'&&linked(b)?B.plaza.merry[b.l]:0),0);
   for(const p of S.b)if(p.t==='park'&&linked(p))for(const b of S.b)if(Math.hypot(b.x-p.x,b.y-p.y)<=B.park.joy[p.l])b.p=1;
   for(const p of S.b){const d=B[p.t],q=(d.learn||d.care)?.[p.l];if(!q||!linked(p))continue;const e=half(p)*F.pw*(ROBOT+(1-ROBOT)*(p.w||0));for(const b of S.b)if(Math.hypot(b.x-p.x,b.y-p.y)<=q)if(d.learn)b.k=Math.max(b.k,e);else b.h=1}
   if(S.era&&!SCENE&&S.folk.filter(f=>f.ill).length<ILL.max&&S.folk.length){const f=S.folk[Math.random()*S.folk.length|0];if(!f.ill&&f.act!=='exit'&&Math.random()<ILL.odds*dt*(mood(f)>0?.25:mood(f)<0?1:.5))fall(f)}
   for(const f of S.folk){const h=f.h&&at(...f.h),j=f.j&&at(...f.j);if(h?.k)f.ed=Math.min(1,(f.ed||0)+dt*h.k/EDU.time);
     const v=Math.min(1,Math.max(h?.v||0,j?.v||0)/MOOD.leaves);
-    const goal=Math.min(1,.5+.4*v+((h?.p||j?.p)?MOOD.park:0)+(h?.l>3?MOOD.house:0)+(h?.h?MOOD.care:0)+(cheer(f,h)?MOOD.feast:0));const aim=Math.max(0,goal-(S.water<=0?.4:0)-(S.food<=0?.4:0)-(h?0:.35)),m=f.m??.5;
+    const goal=Math.min(1,.5+.4*v+((h?.p||j?.p)?MOOD.park:0)+(h?.l>3?MOOD.house:0)+(h?.h?MOOD.care:0)+(h?.o?MOOD.shore:0)+joy+(cheer(f,h)?MOOD.feast:0));const aim=Math.max(0,goal-(S.water<=0?.4:0)-(S.food<=0?.4:0)-(h?0:.35)),m=f.m??.5;
     f.m=m+Math.max(-MOOD.down*dt,Math.min(MOOD.up*dt,aim-m));if(j){j.j+=(mood(f)>0?MOOD.best:mood(f)<0?MOOD.worst:1)*(f.ed>=1?EDU.boost:1);j.n++}}}
 const spirit=b=>b.n?b.j/b.n:1; // effet du moral de l'équipe sur le rendement
 const headgear=f=>!S.free?`fermé, air à ${f0(S.air)} %`:bare(f)?'enlevé, l’air est bon':'remis, pas de verdure tout près';
 const spirits=f=>{const h=f.h&&at(...f.h),j=f.j&&at(...f.j),lack=S.water<=0?'il manque de l’eau':S.food<=0?'il manque de la nourriture':!h?'il manque un logement':'';
-  return mood(f)>0?`très bon, ${(h?.p||j?.p)?'un parc est tout près':(h?.v||j?.v)?'la verdure est tout près':'grâce à sa maison'}`:`${mood(f)<0?'mauvais':'correct'}${lack?', '+lack:mood(f)<0?', mais ça s’améliore':Math.max(h?.v||0,j?.v||0)?'':', pas encore de verdure autour'}`};
+  return mood(f)>0?`très bon, ${(h?.p||j?.p)?'un parc est tout près':h?.o?'sa maison est au bord de l’eau':(h?.v||j?.v)?'la verdure est tout près':'grâce à sa maison'}`:`${mood(f)<0?'mauvais':'correct'}${lack?', '+lack:mood(f)<0?', mais ça s’améliore':Math.max(h?.v||0,j?.v||0)?'':', pas encore de verdure autour'}`};
 /* le premier souffle : à 50 % de planète vivante, un colon enlève son casque, puis les autres */
 const pond=(x,y)=>G[key(x,y)].v<.12&&S.soil[key(x,y)]>1; // cratère rempli d'eau
 function openScene(){
@@ -89,19 +98,19 @@ function play(dt){
   if(SCENE.t>9.4){for(const f of team)if(f.act==='hush'||f.act==='wave'){f.act='look';f.w=rnd(1,5)}SCENE=null}}
 const bare=f=>(S.free||SCENE&&SCENE.ids[0]===f.id&&SCENE.t>2)&&leafy(f); // sans casque ?
 function walk(dt){const late=stay()&&S.ev?.k!=='aurora';for(const f of all()){const o=f.o||0;f.o=Math.max(0,Math.min(1,o+(bare(f)?dt:-dt)/.9));if(f.act==='hush'){if(!SCENE&&!(RAIN&&RAIN.id===f.id&&RAIN.t<RAINT.calm)){f.act='look';f.w=1}continue}if(f.act==='build'){if(!(f.on&&at(...f.on)?.site)){f.act='wave';f.w=2.4}continue}if(f.act==='party'){if(S.ev?.k!=='party'&&!(RAIN&&!RAIN.soft&&RAIN.t<RAINT.calm+6)){f.act='look';f.w=rnd(.5,3)}continue}if(late&&f.w>7&&f.act!=='in'&&f.act!=='go')f.w=rnd(.5,7);
-  if(f.act==='exit'){if((f.w-=dt)<=0){f.act='go';f.next='wave';f.d=0;f.pts=[[12.05,10.45],[11.35+f.k*.43,10.86]];[f.x,f.y]=f.pts[0]}}
+  if(f.act==='exit'){if((f.w-=dt)<=0){f.act='go';f.next='wave';f.d=0;f.pts=[[BX+3.05,BY+1.45],[BX+2.35+f.k*.43,BY+1.86]];[f.x,f.y]=f.pts[0]}}
   else if(f.act==='go'){let d=f.d+=PACE*dt*(f.kid?1.25:f.ill?.5:mood(f)>0?1.12:mood(f)<0?.6:1),i=1;for(;i<f.pts.length;i++){const a=f.pts[i-1],b=f.pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<l){[f.x,f.y]=mix(a,b,d/l);const s=(b[0]-a[0])-(b[1]-a[1]);if(Math.abs(s)>.02)f.dir=Math.sign(s);break}d-=l}if(i>=f.pts.length){[f.x,f.y]=f.pts.at(-1);arrive(f)}}
   else if((f.w-=dt)<=0)decide(f)}}
 const DOING={party:'fait la fête',build:'travaille sur un chantier',hush:'vit un moment historique',work:'au travail',in:'au repos dans son logement',look:'en pause, admire le paysage',chat:'en pleine discussion',wave:'salue la planète',exit:'descend de la navette'};
-const doing=f=>f.kid?(f.act==='in'?(night()>.5?'dort':stay()?'à l’abri à la maison':'en classe'):f.act==='go'&&f.next==='in'?(stay()?'rentre à la maison':'en route vers l’école'):f.act==='exit'?DOING.exit:'joue dehors'):f.ill?(f.act==='in'?(at(...f.bed||[-1,-1])?.t==='clinic'?'soigné à la clinique':'se repose à la maison'):f.act==='go'?'va se faire soigner':'se repose'):f.act==='look'&&S.ev?.k==='aurora'?'regarde l’aurore':f.act==='go'?({build:'en route vers un chantier',work:'en route vers le travail',in:night()>.5?'rentre dormir':'rentre se reposer',chat:'va discuter',wave:'descend de la navette'}[f.next]||'en promenade'):night()>.5&&f.act==='in'?'dort dans son logement':night()>.5&&f.act==='look'?'regarde les étoiles':DOING[f.act];
+const doing=f=>f.kid?(f.act==='in'?(night()>.5?'dort':stay()?'à l’abri à la maison':'en classe'):f.act==='go'&&f.next==='in'?(stay()?'rentre à la maison':'en route vers l’école'):f.act==='exit'?DOING.exit:'joue dehors'):f.ill?(f.act==='in'?(at(...f.bed||[-1,-1])?.t==='clinic'?'soigné à la clinique':'se repose à la maison'):f.act==='go'?'va se faire soigner':'se repose'):f.act==='look'&&S.ev?.k==='aurora'?'regarde l’aurore':f.act==='go'?({build:'en route vers un chantier',work:'en route vers le travail',in:night()>.5?'rentre dormir':'rentre se reposer',chat:'va discuter',wave:'descend de la navette'}[f.next]||'en promenade'):night()>.5&&f.act==='in'?'dort dans son logement':(f.act==='look'||f.act==='chat')&&at(Math.floor(f.x),Math.floor(f.y))?.t==='plaza'?'profite de la place du village':night()>.5&&f.act==='look'?'regarde les étoiles':DOING[f.act];
 function flow(){ // bilan de la colonie, par seconde
   const on=S.b.filter(linked),sun=(1-(1-DAY.sun)*night())*(1-.5*dust());let out=0,prod=BASE.energy,use=0,jobs=0,busy=0,home=0;
   for(const b of on){const d=B[b.t];prod+=(d.make?.energy||0)*MULT[b.l]*sun*half(b);if(d.cap&&b.e>0)out+=DAY.flow*MULT[b.l];use+=(d.use||0)*USE[b.l]*(d.home?1:half(b));jobs+=d.jobs||0;busy+=b.w||0;if(d.home)home+=d.home[b.l]}
-  const bat=Math.max(0,Math.min(use-prod,out)),pw=use>prod+bat+1e-9?(prod+bat)/use:1,f={prod,bat,air:0,use,jobs,busy,home,pw,store:STORE,money:0,tax:busy*WAGE,metal:BASE.metal,glass:BASE.glass,water:BASE.water-S.pop*EAT,food:BASE.food-S.pop*EAT};
+  const bat=Math.max(0,Math.min(use-prod,out)),pw=use>prod+bat+1e-9?(prod+bat)/use:1,f={prod,bat,air:0,wood:0,use,jobs,busy,home,pw,store:STORE,money:0,tax:busy*WAGE,metal:BASE.metal,glass:BASE.glass,water:BASE.water-S.pop*EAT,food:BASE.food-S.pop*EAT};
   f.sold={metal:0,glass:0};f.sales=0;f.ice=0;for(const b of S.b)b.r=0;
   let sell=0;
   for(const b of on){const d=B[b.t],m=half(b)*MULT[b.l]*pw*(d.jobs?ROBOT*(1-(b.w||0)/d.jobs)+(b.w||0)/d.jobs*spirit(b):1);
-    for(const k in d.make||{})if(k!=='energy'){const v=m*(d.drink&&S.water<=0?.4:1)*(k==='glass'&&b.s<=0?0:1)*d.make[k];f[k]+=v;b.r=v;if(k==='water')f.ice+=v}
+    for(const k in d.make||{})if(k!=='energy'){const v=m*(d.drink&&S.water<=0?.4:1)*(k==='glass'&&b.s<=0||k==='wood'&&!trees(b).length?0:1)*d.make[k];f[k]+=v;b.r=v;if(k==='water')f.ice+=v}
     if(d.drink)f.water-=d.drink*m;if(d.sell){sell+=d.sell*m;f.store+=150*b.l}}
   if(S.landed)for(const k of['metal','glass']){if(S.keep[k]<0)continue;const v=Math.min(sell,Math.max(0,f[k]+(S[k]-S.sale[k]-S.keep[k])*.5));sell-=v;f[k]-=v;f.sold[k]=v;f.money+=v*TRADE[k].sell;f.sales+=v*TRADE[k].sell}
   return f;

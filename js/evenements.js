@@ -1,12 +1,12 @@
 // Événements
 /* ---------- événements : jamais deux à la fois, jamais pendant une scène, une navette ou une panne ---------- */
 const dust=()=>S.ev?.k==='storm'?ease(0,6,S.ev.t)*(1-ease(46,52,S.ev.t)):0;
-const spare=(a,b)=>{const c=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=Math.hypot(x+.5-MID,y+.5-MID);if(d>=a&&d<=b&&!block(x,y)&&G[key(x,y)].k===''&&!pond(x,y)&&!S.loot.some(l=>l.x===x&&l.y===y))c.push([x,y])}return c};
+const spare=(a,b)=>{const c=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=Math.hypot(x+.5-MID,y+.5-MID);if(d>=a&&d<=b&&!block(x,y)&&G[key(x,y)].k===''&&!G[key(x,y)].f&&!pond(x,y)&&!S.loot.some(l=>l.x===x&&l.y===y))c.push([x,y])}return c};
 const any=c=>c[Math.random()*c.length|0];
 const HAPPEN={
  meteor(){const c=spare(3,9),l=[];for(let i=0;i<5&&c.length;i++){const[x,y]=c.splice(Math.random()*c.length|0,1)[0];l.push({x,y,t:1.6+i*1.1+Math.random()*.5,n:EVENTS.loot+(Math.random()*8|0)})}if(!l.length)return;S.loot=[];return{l}},
  aurora:()=>({}),storm:()=>({}),
- party(){const f=any(S.folk.filter(f=>f.h&&!f.ill&&f.act!=='exit')),h=f&&at(...f.h);if(!h)return;const p=spare(0,9).map(([x,y])=>[Math.hypot(x-h.x,y-h.y),x,y]).sort((a,b)=>a[0]-b[0])[0];if(!p||p[0]>5)return;const[,x,y]=p;
+ party(){const f=any(S.folk.filter(f=>f.h&&!f.ill&&f.act!=='exit')),h=f&&at(...f.h);if(!h)return;const pz=S.b.find(b=>b.t==='plaza'&&linked(b)),p=pz?[0,pz.x+1,pz.y+1]:spare(0,9).map(([x,y])=>[Math.hypot(x-h.x,y-h.y),x,y]).sort((a,b)=>a[0]-b[0])[0];if(!p||p[0]>5)return;const[,x,y]=p;
   const g=[f,...S.folk.filter(q=>q!==f&&!q.ill&&!['exit','hush','build'].includes(q.act)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,6)],o=[[-.06,1.06],[1.06,-.06],[-.12,.62],[.62,-.12],[-.12,.2],[.2,-.12],[1.12,.36]];
   g.forEach((q,i)=>goTo(q,x+o[i][0]*.98,y+o[i][1]*.98,'party',[x,y]));toast(`C'est l'anniversaire de ${f.name} !`);return{x,y}},
  wreck(){const p=any(spare(3.2,5.5))||any(spare(3,9.3));if(!p)return;return{x:p[0],y:p[1]}}};
