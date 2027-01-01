@@ -93,7 +93,7 @@ function openScene(){
   if(!S.folk.length)return;if(!best){S.free=true;toast(`On respire sur ${S.name} !`);return} // ville trop dense pour la scène
   const c=[best[0]+.55,best[1]+.55],team=S.folk.filter(f=>f.act!=='exit'&&!f.ill).sort((a,b)=>Math.hypot(a.x-c[0],a.y-c[1])-Math.hypot(b.x-c[0],b.y-c[1])).slice(0,5);if(!team.length)return;
   const around=[[0,0],[-.75,.1],[.1,-.75],[-.6,.8],[.8,-.6]];team.forEach((f,i)=>goTo(f,c[0]+around[i][0],c[1]+around[i][1],'hush'));
-  quit();SCENE={ids:team.map(f=>f.id),t:-14};speed=1;FOLLOW={ids:[team[0].id],t:40,z:2.3}}
+  quit();SCENE={ids:team.map(f=>f.id),t:-14};FOLLOW={ids:[team[0].id],t:40,z:2.3}}
 function play(dt){
   const team=SCENE.ids.map(id=>S.folk.find(f=>f.id===id)).filter(Boolean),hero=team[0];if(!hero||hero.id!==SCENE.ids[0]){SCENE=null;S.free=true;for(const f of team){f.act='look';f.w=1}return}
   const was=SCENE.t;SCENE.t+=dt;if(SCENE.t<0){if(hero.act==='hush'||SCENE.t>-.2)SCENE.t=0;return}

@@ -16,5 +16,5 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015
 document.addEventListener('input',e=>{if(e.target.id==='pgent')e.target.dataset.own=1;if(e.target.id==='pname'&&!$('pgent').dataset.own)$('pgent').value=demonym(e.target.value||'Ocra')});
 addEventListener('keydown',e=>{if(e.target.matches('input')){if(e.key==='Enter'&&!e.target.form){naming==='gent'?ACT.people():ACT.name();ui();save()}return}
   const m={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]}[e.key];
-  if(m){pan(...m)}else if(e.key==='Escape')quit();else if(naming)return;else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();speed=speed?0:1}else if(e.key==='1')speed=1;else return;ui()});
+  if(m){pan(...m)}else if(e.key==='Escape')quit();else return;ui()});
 

@@ -17,7 +17,7 @@ Tout est en français, y compris les réponses à l'utilisateur : simples, court
 
 ## Le jeu : décisions à respecter
 
-- Jamais de partie perdue ; temps réel avec pause ; équilibré.
+- Jamais de partie perdue ; temps réel sans pause (le jeu tourne tant qu'il est à l'écran) ; équilibré.
 - Les habitants sont les personnages principaux ; les robots sont secondaires. Combinaisons pâles, visière fermée tant que l'air est mauvais.
 - Ne jamais écrire « colon » ni « colonie » à l'écran : dire « habitants » ou le nom du peuple (Ocriens), « hameau », « ville ». `say()` le remplace automatiquement.
 - Tout ce qui monte, baisse ou se vend doit se voir à l'écran. Pas d'argent invisible.
