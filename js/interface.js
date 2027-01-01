@@ -79,7 +79,7 @@ const quit=()=>{space=false;mode=null;ghost=null;ra=null;path=null;sel=null;wipe
 function startPlace(t){quit();GP={};mode='place';const[x0,y0]=toWorld(W/2,midY);let best=[Math.max(0,Math.min(N-1,x0)),Math.max(0,Math.min(N-1,y0))],bd=1e9;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const w=why(t,x,y);if(w&&!w.startsWith('Pas encore'))continue;const d=Math.hypot(x-x0,y-y0);if(d<bd){bd=d;best=[x,y]}}
   ghost={t,x:best[0],y:best[1]};if(bd>4)look(...best)}
-const look=(x,y)=>{[cam.x,cam.y]=P(x+.5,y+.5)};
+const look=(x,y)=>{[cam.lo,cam.la]=geo(x+.5,y+.5)};
 const ACT={
  people(){S.gent=$('pgent').value.trim();naming=false;speed=1},
  gent(){quit();naming='gent';speed=0},
@@ -92,7 +92,7 @@ const ACT={
  raze(){const q=refund(sel);S.metal+=q.metal;S.glass+=q.glass;S.money+=q.money;if(cargo(sel))S[stock(cargo(sel))]+=Math.floor(sel.q||0);S.b=S.b.filter(b=>b!==sel);staff();quit()},
  unlay(){const k=S.paths.filter(g=>path.includes(g)).length;S.paths=S.paths.filter(g=>!path.includes(g));S.metal+=k*ROAD/2;relink();staff();ra=null;path=null},
  noroad(){S.paths=S.paths.filter(k=>k!==sel.s);S.metal+=ROAD/2;relink();staff();quit()},
- space(){const v=!space;quit();space=v;if(v)spin=-.25},
+ space(){const v=!space;quit();space=v},
  ship(){quit();sel={ship:1}},
  host(){const e=S.ev;if(e?.k!=='wreck'||e.go||F.home<S.pop+CREW)return;const c=[];for(let k=0;k<CREW&&S.folk.length<CROWD;k++){const f=person();f.x=e.x+.5;f.y=e.y+.6;S.folk.push(f);c.push(f)}S.pop+=CREW;staff();c.forEach((f,i)=>goTo(f,e.x+.1+i*.28,e.y+1.15+(i%2)*.15,'wave'));e.go=.01;e.how='host';quit();toast(`Bienvenue à ${c.map(f=>f.name).join(', ')||'quatre colons'} !`)},
  mend(){const e=S.ev;if(e?.k!=='wreck'||e.go||S.metal<EVENTS.fix)return;S.metal-=EVENTS.fix;S.debt={t:120,n:thanks()};e.go=.01;e.how='mend';quit();toast('Navette réparée. Bon voyage !')},
@@ -108,11 +108,11 @@ document.addEventListener('click',e=>{hold=false;const b=e.target.closest('butto
 const roadAt=(px,py)=>{const[u,v]=toSpot(px,py),x=Math.floor(u),y=Math.floor(v),i=u-x,j=v-y;return[[j,seg(node(x,y),node(x+1,y))],[1-j,seg(node(x,y+1),node(x+1,y+1))],[i,seg(node(x,y),node(x,y+1))],[1-i,seg(node(x+1,y),node(x+1,y+1))]].filter(q=>q[0]<.22&&R.has(q[1])).sort((a,b)=>a[0]-b[0])[0]?.[1]};
 function tap(px,py){if(naming||PAGE||space||film())return;const[x,y]=toWorld(px,py);if(!inside(x,y)&&!isBase(x,y)){if(!mode)quit();return ui()}
   if(mode==='place'){ghost.x=x;ghost.y=y}
-  else if(mode==='road'){const n=toSpot(px,py).map(v=>Math.max(0,Math.min(N,Math.round(v))));let k=node(...n);if(core(...n))k=node(n[0],py<(P(n[0],n[1])[1]-cam.y)*cam.z+midY?BY:BY+2);if(!onMap(nx_(k),ny_(k)))return ui();if(ra===null||path){ra=k;path=null}else if(k!==ra){rb=k;path=segs(way([[ra,0]],n=>n===k?0:undefined,paved)||[])}}
-  else{quit();const near=(o,h)=>{const[a,b]=P(o.x+.5,o.y+.5,h);return Math.hypot((a-cam.x)*cam.z+W/2-px,(b-cam.y)*cam.z+midY-py)};
+  else if(mode==='road'){const n=toSpot(px,py).map(v=>Math.max(0,Math.min(N,Math.round(v))));let k=node(...n);if(core(...n))k=node(n[0],py<P(n[0],n[1])[1]*cam.z+CY?BY:BY+2);if(!onMap(nx_(k),ny_(k)))return ui();if(ra===null||path){ra=k;path=null}else if(k!==ra){rb=k;path=segs(way([[ra,0]],n=>n===k?0:undefined,paved)||[])}}
+  else{quit();const near=(o,h)=>{const[a,b]=P(o.x+.5,o.y+.5,h);return Math.hypot(a*cam.z+W/2-px,b*cam.z+CY-py)};
     const tw=tower();if(tw&&!S.rained&&LV.all>=RAINY&&near(tw,78)<26){callRain();return ui()}
     const l=S.loot.filter(l=>near(l,3)<Math.max(24,18*cam.z)).sort((a,b)=>near(a,3)-near(b,3))[0];if(l){pick(l);save();return ui()}
     if(S.ev?.k==='wreck'&&S.ev.t>=4&&!S.ev.go&&near(S.ev,22)<Math.max(30,28*cam.z)){sel={wreck:1,x:S.ev.x,y:S.ev.y};return ui()}
-    const f=all().filter(f=>f.act!=='in'&&f.act!=='exit').map(f=>{const[a,b]=P(f.x,f.y);return[Math.hypot((a-cam.x)*cam.z+W/2-px,(b-12-cam.y)*cam.z+midY-py),f]}).sort((a,b)=>a[0]-b[0])[0];if(f&&f[0]<Math.max(15,13*cam.z)){sel={folk:f[1].id};return ui()}const b=at(x,y);if(b?.t==='station'&&linked(b)&&!S.rained&&LV.all>=RAINY){callRain();return ui()}if(b)sel=b;else if(isBase(x,y))sel={base:1};else if(roadAt(px,py)!==undefined)sel={road:1,x,y,s:roadAt(px,py)};else if(SOIL[G[key(x,y)].k])toast(SOIL[G[key(x,y)].k])}
+    const f=all().filter(f=>f.act!=='in'&&f.act!=='exit').map(f=>{const[a,b]=P(f.x,f.y);return[Math.hypot(a*cam.z+W/2-px,(b-12)*cam.z+CY-py),f]}).sort((a,b)=>a[0]-b[0])[0];if(f&&f[0]<Math.max(15,13*cam.z)){sel={folk:f[1].id};return ui()}const b=at(x,y);if(b?.t==='station'&&linked(b)&&!S.rained&&LV.all>=RAINY){callRain();return ui()}if(b)sel=b;else if(isBase(x,y))sel={base:1};else if(roadAt(px,py)!==undefined)sel={road:1,x,y,s:roadAt(px,py)};else if(SOIL[G[key(x,y)].k])toast(SOIL[G[key(x,y)].k])}
   ui()}
 

@@ -3,7 +3,7 @@
 const VITRINE=new URLSearchParams(location.search).has('vitrine'); // ?vitrine : ville de démonstration, sauvegarde à part
 const KEY=VITRINE?'eclore-vitrine':'eclore-2',$=id=>document.getElementById(id);
 const fresh=seed=>({seed,name:'',money:0,...START,pop:0,landed:false,flights:0,ship:null,b:[],paths:[],gent:'',pend:{metal:0,glass:0},mk:{metal:0,glass:0},due:0,rained:false,chap:0,drizzle:240,sale:{metal:0,glass:0},folk:[],nid:0,bots:[['metal',.3],['glass',1.5],['metal',4]].map(([res,w])=>({k:'scout',res,w})),goal:0,keep:{metal:-1,glass:-1},soil:Array(N*N).fill(0),sick:Array(N*N).fill(0),air:0,clock:0,free:false,era:0,kids:[],bus:false,ev:null,calm:EVENTS.first,prev:'',next:'',seen:{},loot:[],debt:null,lack:0,come:0,time:0});
-let S=fresh(Math.random()*1e9|0),speed=0,G=[],R=new Set(),L=new Set(),LS=new Set(),F,mode=null,sel=null,fam='res',more=false,ghost=null,ra=null,rb=null,path=null,naming=false,wipe=false,space=false,sv=0,spin=0,crew=0;
+let S=fresh(Math.random()*1e9|0),speed=0,G=[],R=new Set(),L=new Set(),LS=new Set(),F,mode=null,sel=null,fam='res',more=false,ghost=null,ra=null,rb=null,path=null,naming=false,wipe=false,space=false,sv=0,crew=0;
 const key=(x,y)=>y*N+x, MID=N/2, inside=(x,y)=>Math.hypot(x+.5-MID,y+.5-MID)<=MID, BX=9,BY=9; // terrain rond
 const isBase=(x,y)=>x>=BX&&x<BX+4&&y>=BY&&y<BY+2; // base 2×2, puis aire de navette 2×2
 let BM=[],BMs=null,BMn=-1; // index des bâtiments par case
@@ -24,7 +24,7 @@ function makeMap(){ // terrain tiré de la graine : même planète à chaque ouv
   blob('ore',a,5,1.35);blob('ice',a+2,5.2,1.35);blob('fault',a+4.1,5.5,1.1);
   blob('ore',a+3.1,7.8,1.5);blob('ice',a+5.2,7.8,1.5);blob('ore',a+1.1,7.8,1.2);blob('fault',a+.5,8.4,1);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const g=G[key(x,y)];if(!g.k&&inside(x,y)&&!nearBase(x,y,2)&&r()<.055)g.k='rock'}
-  paintGround();survey();paintLife();
+  makeWorld();survey();paintWorld();
 }
 const nearBase=(x,y,m)=>x>=BX-m&&x<BX+4+m&&y>=BY-m&&y<BY+2+m;
 
