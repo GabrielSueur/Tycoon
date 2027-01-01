@@ -1,9 +1,9 @@
 // Image du jeu, ciel, météo, nuit
-const IC={wood:'M3 9.5 17 4l4 3.500v5L8 19l-5-4.500zM6.200 11a2.800 3 0 1 0 0 6 2.800 3 0 0 0 0-6z',metal:'M7 5h10l5 13H2zm1.500 2.500L6 14h12l-2.500-6.500z',glass:'M4 2h16v20H4zM7 13l7-8h3L7 17zM12 18l5-6v3l-2.500 3z',money:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z',energy:'M13 1 4 14h6l-1 9 10-13h-7z',water:'M12 2q7 9 7 13a7 7 0 0 1-14 0q0-4 7-13z',food:'M20 4C8 4 4 10 5 17l-3 4 2 1 3-3c9 1 14-4 13-15z',pop:'M12 2.5a4.7 4.7 0 1 1 0 9.4 4.7 4.7 0 0 1 0-9.4zM3 21q0-8 9-8t9 8z',tool:'M21.500 7.500l-4 2.500-3-3L17 3a5.800 5.800 0 0 0-8 7.300L2.500 17a2.900 2.900 0 0 0 4.200 4.200l6.700-6.600a5.800 5.800 0 0 0 8.100-7.100z',road:'M9 3h6l4 18H5zM11 6v3h2V6zm-.5 6v5h3v-5z'};
-const ICOL={tool:'#1c7fb0',wood:'#96602c',money:'#c98a10',energy:'#c26a00',metal:'#5b6978',glass:'#1c9a6c',water:'#1c7fb0',food:'#2f7d3b',pop:'#b3402c',road:'#b3301f'},P2={};for(const k in IC)P2[k]=new Path2D(IC[k]);
+const IC={up:'M12 2l9 9h-5v9H8v-9H3z',wood:'M3 9.5 17 4l4 3.500v5L8 19l-5-4.500zM6.200 11a2.800 3 0 1 0 0 6 2.800 3 0 0 0 0-6z',metal:'M7 5h10l5 13H2zm1.500 2.500L6 14h12l-2.500-6.500z',glass:'M4 2h16v20H4zM7 13l7-8h3L7 17zM12 18l5-6v3l-2.500 3z',money:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z',energy:'M13 1 4 14h6l-1 9 10-13h-7z',water:'M12 2q7 9 7 13a7 7 0 0 1-14 0q0-4 7-13z',food:'M20 4C8 4 4 10 5 17l-3 4 2 1 3-3c9 1 14-4 13-15z',pop:'M12 2.5a4.7 4.7 0 1 1 0 9.4 4.7 4.7 0 0 1 0-9.4zM3 21q0-8 9-8t9 8z',tool:'M21.500 7.500l-4 2.500-3-3L17 3a5.800 5.800 0 0 0-8 7.300L2.500 17a2.900 2.900 0 0 0 4.200 4.200l6.700-6.600a5.800 5.800 0 0 0 8.100-7.100z',road:'M9 3h6l4 18H5zM11 6v3h2V6zm-.5 6v5h3v-5z'};
+const ICOL={up:'#2f7d3b',tool:'#1c7fb0',wood:'#96602c',money:'#c98a10',energy:'#c26a00',metal:'#5b6978',glass:'#1c9a6c',water:'#1c7fb0',food:'#2f7d3b',pop:'#b3402c',road:'#b3301f'},P2={};for(const k in IC)P2[k]=new Path2D(IC[k]);
 const ico=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" fill="${ICOL[k]}" d="${IC[k]}"/></svg>`;
 const trouble=b=>{if(!linked(b))return'road';const d=B[b.t];if(d.use&&F.pw<.99)return'energy';if(d.drink&&S.water<=0)return'water';return''};
-function badge(x,y,z,k,t){const[a,b]=P(x+.5,y+.5,z+Math.sin(t*3)*2);c.beginPath();c.arc(a,b,10,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=2;c.strokeStyle=ICOL[k];c.stroke();c.save();c.translate(a-7,b-7);c.scale(.58,.58);c.fillStyle=ICOL[k];c.fill(P2[k],'evenodd');c.restore()}
+function badge(x,y,z,k,t,s=1){const[a,b]=P(x+.5,y+.5,z+Math.sin(t*3)*2);c.save();c.translate(a*(1-s),b*(1-s));c.scale(s,s);c.beginPath();c.arc(a,b,10,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=2;c.strokeStyle=ICOL[k];c.stroke();c.save();c.translate(a-7,b-7);c.scale(.58,.58);c.fillStyle=ICOL[k];c.fill(P2[k],'evenodd');c.restore();c.restore()}
 
 const mid=()=>{const a=$('hud').offsetHeight+10,b=$('dock').offsetHeight;return a+(H-a-b)/2};
 let midY=0;
@@ -102,7 +102,7 @@ function frame(t){
   if(du>.01||ev?.k==='aurora')lens();
   if(RAIN)weather(t,Z);
   const mark=(x,y,col,w,k=0,[s,d]=[1,1])=>{c.beginPath();[[x-k,y-k],[x+s+k,y-k],[x+s+k,y+d+k],[x-k,y+d+k]].forEach((q,i)=>c[i?'lineTo':'moveTo'](...P(...q)));c.closePath();c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.stroke()};
-  if(mode==='place'||mode==='road'){c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#21122a';c.globalAlpha=mode==='place'?.42:.2;c.fillRect(0,0,W,H);c.globalAlpha=1;lens()}
+  if(mode){c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#21122a';c.globalAlpha=mode==='place'?.42:mode==='road'?.2:.34;c.fillRect(0,0,W,H);c.globalAlpha=1;lens()}
   if(mode==='place'||mode==='road'||GROW&&GROW.t<5){const q=(GROW?RAYS[0]+(RAY-RAYS[0])*ease(.3,3,GROW.t):RAY)+.2;c.beginPath();for(let i=0;i<=90;i++)c.lineTo(...P(MID+Math.cos(i/45*Math.PI)*q,MID+Math.sin(i/45*Math.PI)*q));c.strokeStyle='#ffffffb0';c.lineWidth=2;c.setLineDash([8,8]);c.stroke();c.setLineDash([])} // limite du terrain constructible
   if(mode==='place'){const no=stop(),col=!no?'#6fe07c':short(no)?'#ffd24a':'#ff5b48',on=B[ghost.t].on,gs=dim(ghost.t),p=.5+.5*Math.sin(t*4);
     if(on)for(let k=0;k<N*N;k++){const x=k%N,y=k/N|0;if(G[k].k===on&&inside(x,y)&&!at(x,y)){c.globalAlpha=.3+p*.25;quad(x+.06,y+.06,.88,.88,'#fff');c.globalAlpha=1}}
@@ -116,8 +116,9 @@ function frame(t){
     for(let i=0;i<6;i++){const v=i*1.05+q.x,x=a+Math.cos(v)*(8+k*16)+Math.sin(k*7+i)*3,y=b+Math.sin(v)*(4+k*7)-k*(24+i%3*8);c.save();c.translate(x,y);c.rotate(v+k*4);c.beginPath();c.ellipse(0,0,4,2,0,0,7);c.fillStyle=i%2?'#8fe06a':'#4fa34a';c.fill();c.restore()}c.globalAlpha=1;return true})}
   if(ev?.k==='wreck'&&ev.t>=4&&!ev.go)badge(ev.x,ev.y,58,'pop',t);
   if(!S.rained&&!RAIN&&LV.all>=RAINY){const b=tower();if(b){mark(b.x,b.y,'#bdeaff',3,.04+(.5+.5*Math.sin(t*4))*.1);badge(b.x,b.y,78,'water',t)}}
+  if(mode==='boost'){const l=S.b.filter(ready);for(const b of l)mark(b.x,b.y,'#8ff09a',3,.02+(.5+.5*Math.sin(t*4))*.06,dim(b.t));for(const b of l){const[x,y]=heart(b);badge(x,y,48,worn(b)?'tool':'up',t+b.x,1.5)}}
   let shown=0; // une panne générale n'affiche que 3 alertes, un défaut de route les affiche toutes
-  for(const b of S.b){const k=trouble(b);if(k&&(k==='road'||shown++<3))badge(b.x,b.y,58,k,t);else if(!k&&worn(b)&&!b.site)badge(b.x,b.y,50,'tool',t+b.x)}
+  if(mode!=='boost')for(const b of S.b){const k=trouble(b);if(k&&(k==='road'||shown++<3))badge(b.x,b.y,58,k,t);else if(!k&&worn(b)&&!b.site)badge(b.x,b.y,50,'tool',t+b.x)}
   for(const b of sites()){const[a,o]=P(b.x+dim(b.t)[0]/2,b.y+dim(b.t)[1]/2,trouble(b)?78:SCAF(b)+20);c.beginPath();c.roundRect(a-17,o-4,34,8,4);c.fillStyle='#35202c';c.fill();c.beginPath();c.roundRect(a-15,o-2,Math.max(4,30*Math.min(1,b.site.t/b.site.d)),4,2);c.fillStyle='#ffc53d';c.fill()}
   c.font='800 15px "Baloo 2",system-ui,sans-serif';c.textAlign='center';c.lineJoin='round';
   for(const q of COINS)if(q.t>0){const k=Math.min(1,q.t*4),[a,b]=P(q.x+.5,q.y+.5,34+(1-(1-Math.min(1,q.t/2))**2)*18),w=Math.abs(Math.cos(q.t*5))*.75+.25;c.globalAlpha=Math.min(1,(3-q.t)*2);
