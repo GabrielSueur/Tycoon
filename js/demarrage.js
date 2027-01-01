@@ -4,7 +4,7 @@ let CAP=2;const size=()=>{W=innerWidth;H=innerHeight;DPR=Math.min(CAP,devicePixe
 function start(d){
   let old=d?.game;if(!old)try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(VITRINE&&!old?.name)old=vitrine(VITRINE==='village');
-  if(old&&Array.isArray(old.b)&&old.name){recentre(old);oldPlaza(old);S={...fresh(old.seed),...old};if(typeof S.keep==='number')S.keep={metal:S.keep,glass:S.keep};if(!old.soil&&S.goal>8)S.goal++;if(old.era===undefined&&S.goal>20)S.goal=20;for(const f of S.folk)if(f.act==='hush'){f.act='look';f.w=1}} // l'objectif « batterie » s'est ajouté en 9e position
+  if(old&&Array.isArray(old.b)&&old.name){recentre(old);oldPlaza(old);oldDrills(old);S={...fresh(old.seed),...old};if(typeof S.keep==='number')S.keep={metal:S.keep,glass:S.keep};if(!old.soil&&S.goal>8)S.goal++;if(old.era===undefined&&S.goal>20)S.goal=20;for(const f of S.folk)if(f.act==='hush'){f.act='look';f.w=1}} // l'objectif « batterie » s'est ajouté en 9e position
   else naming=true;
   RAY=RAYS[S.wide?1:0];
   relink();if(S.roads){reroad(S.roads);delete S.roads}staff();makeMap();size();look(MID-.5,MID-.5);cam.z=Math.min(1.5,Math.max(1.05,W/360));if(S.rained&&!S.chap){RAIN={x:0,y:0,dt:0};wetAll(99);RAIN=null;survey()}F=flow();if(S.chap&&!S.wide)widen();ui();midY=mid();aimCam();
