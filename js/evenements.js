@@ -6,7 +6,7 @@ const any=c=>c[Math.random()*c.length|0];
 const HAPPEN={
  meteor(){const c=spare(3,9),l=[];for(let i=0;i<5&&c.length;i++){const[x,y]=c.splice(Math.random()*c.length|0,1)[0];l.push({x,y,t:1.6+i*1.1+Math.random()*.5,n:EVENTS.loot+(Math.random()*8|0)})}if(!l.length)return;S.loot=[];return{l}},
  aurora:()=>({}),storm:()=>({}),
- party(){const f=any(S.folk.filter(f=>f.h&&!f.ill&&f.act!=='exit')),h=f&&at(...f.h);if(!h)return;const pz=S.b.find(b=>b.t==='plaza'&&linked(b)),p=pz?[0,pz.x+1,pz.y+1]:spare(0,9).map(([x,y])=>[Math.hypot(x-h.x,y-h.y),x,y]).sort((a,b)=>a[0]-b[0])[0];if(!p||p[0]>5)return;const[,x,y]=p;
+ party(){const f=any(S.folk.filter(f=>f.h&&!f.ill&&f.act!=='exit')),h=f&&at(...f.h);if(!h)return;if(square())return gala(S.folk.filter(q=>!['exit','hush','build'].includes(q.act)&&!q.ill).slice(0,14)),toast(`C'est l'anniversaire de ${f.name} !`),{x:BX+2,y:BY+1,sq:1};const p=spare(0,9).map(([x,y])=>[Math.hypot(x-h.x,y-h.y),x,y]).sort((a,b)=>a[0]-b[0])[0];if(!p||p[0]>5)return;const[,x,y]=p;
   const g=[f,...S.folk.filter(q=>q!==f&&!q.ill&&!['exit','hush','build'].includes(q.act)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,6)],o=[[-.06,1.06],[1.06,-.06],[-.12,.62],[.62,-.12],[-.12,.2],[.2,-.12],[1.12,.36]];
   g.forEach((q,i)=>goTo(q,x+o[i][0]*.98,y+o[i][1]*.98,'party',[x,y]));toast(`C'est l'anniversaire de ${f.name} !`);return{x,y}},
  wreck(){const p=any(spare(3.2,5.5))||any(spare(3,9.3));if(!p)return;return{x:p[0],y:p[1]}}};

@@ -1,20 +1,21 @@
 // Boucle du jeu, chantiers, pose et prix
 function build(dt){ // chantiers : le nouveau niveau n'arrive qu'à la fin
-  for(const b of sites()){b.site.t+=dt;if(b.site.t<b.site.d)continue;b.site=null;b.l++;staff();FX.push({m:b.l>3?'Maison !':`Niveau ${b.l}`,x:b.x,y:b.y,col:'#fff',t:0})}
+  for(const b of sites()){const was=b.site.t;b.site.t+=dt;if(b.t==='plaza'&&!b.l&&was<b.site.d-15&&b.site.t>=b.site.d-15)for(const f of all()){const h=f.h&&at(...f.h);if(h&&!f.ill&&!['exit','hush','build','in'].includes(f.act)){f.bed=f.h;goTo(f,h.x+.5,h.y+1,'in')}} // chacun rentre se changer
+    if(b.site.t<b.site.d)continue;b.site=null;b.l++;staff();if(b.t==='plaza'){if(b.l<2)opening();else toast(b.l<3?'La fontaine est ouverte !':'Le marché est ouvert !');continue}FX.push({m:b.l>3?'Maison !':`Niveau ${b.l}`,x:b.x,y:b.y,col:'#fff',t:0})}
   if(!S.era&&S.landed&&LV.all>=HAMLET.all&&S.pop>=HAMLET.pop){S.era=1;toast(`${S.name} devient un hameau : place aux maisons et aux parcs !`)}}
 function gang(b){ // deux colons proches viennent travailler sur le chantier
   if(night()>.5)return;const c=S.folk.filter(f=>!f.ill&&!['exit','hush','build','party'].includes(f.act)&&!(f.act==='go'&&(f.next==='hush'||f.next==='build'))&&!SCENE?.ids.includes(f.id));
   c.sort((p,q)=>(p.j?3:0)+Math.hypot(p.x-b.x,p.y-b.y)-(q.j?3:0)-Math.hypot(q.x-b.x,q.y-b.y));
-  c.slice(0,2).forEach((f,i)=>{f.on=[b.x,b.y];goTo(f,b.x+.24+i*.5,b.y+sz(b.t)+.04,'build',[b.x,b.y])})}
+  c.slice(0,2).forEach((f,i)=>{f.on=[b.x,b.y];goTo(f,b.x+.24+i*.5,b.y+dim(b.t)[1]+.04,'build',[b.x,b.y])})}
 /* impôt : chaque matin, une pièce monte au-dessus des logements, selon le nombre de travailleurs qui y habitent */
 let COINS=[];
 const payers=b=>S.folk.filter(f=>f.j&&same(f.h,b)).length;
 function levy(){const total=Math.floor(S.due);if(total<1)return;S.due-=total;S.money+=total;
   let q=S.b.filter(b=>b.t==='module').map(b=>[b.x,b.y,payers(b)]).filter(q=>q[2]);if(!q.length)q=[[BX+.5,BY+.5,1]];
   const sum=q.reduce((n,q)=>n+q[2],0);let seen=0,paid=0;COINS=q.sort((a,b)=>a[0]+a[1]-b[0]-b[1]).map(([x,y,n],i)=>{seen+=n;const v=Math.round(total*seen/sum)-paid;paid+=v;return{x,y,n:v,t:-Math.min(i*.18,2.5)}});
-  const m=market();S.money+=m;if(m){const b=S.b.find(b=>b.t==='plaza');COINS.push({x:b.x+.5,y:b.y+.5,n:m,t:-.4})}
+  const m=market();S.money+=m;if(m)COINS.push({x:BX+2.9,y:BY+.1,n:m,t:-.4});
   toast(`Impôt du jour : +${f0(total)} €${m?`, marché : +${f0(m)} €`:''}`)}
-const market=()=>S.b.some(b=>b.t==='plaza'&&b.l>2&&linked(b))?Math.round(S.pop*MARKET_DAY):0;
+const market=()=>square()>2?Math.round(S.pop*MARKET_DAY):0;
 function tick(dt){
   build(dt);happen(dt);nurse(dt);
   if((crew-=dt)<0){crew=4;staff()}
@@ -37,14 +38,16 @@ function tick(dt){
     if(S.pop>Math.max(CORE,F.home)){S.come+=dt;if(S.come>GRACE&&upset()){S.come=GRACE-15;toast(`${leave()} : il manque des logements.`)}}else S.come=0}
   const g=GOALS[S.goal];if(g){const[a,b]=g[1]();if(a>=b){S.goal++;for(const k in g[2])S[k]+=g[2][k];toast(S.goal===CHAP1?`Chapitre 1 terminé. ${S.name} est vivante !`:S.goal===GOALS.length?'La place du village est terminée !':S.goal===STEP1?`Étape 1 terminée ! ${S.name} est prête à éclore.`:`Objectif atteint : ${prize(g[2])}`)}}
 }
-const priceOf=t=>{const d=B[t],q=1+(RISE[t]||RISES)*S.b.filter(b=>b.t===t).length,f=v=>v?Math.min(PMAX,Math.round(v*q)):0;return{...d,metal:f(d.metal),glass:f(d.glass)}};
+const priceOf=t=>{const d=B[t],q=1+(RISE[t]||RISES)*S.b.filter(b=>b.t===t).length,f=v=>v?Math.min(PMAX,Math.round(v*q)):0;return{...d,t,metal:f(d.metal),glass:f(d.glass)}};
 const buyCost=k=>Math.round(20*TRADE[k].buy*(1+MARKET.up*Math.ceil(S.mk[k]-1e-9)));
 const upCost=b=>b.t==='plaza'?PLAZA[b.l+1]:b.l===3?HOUSE:({metal:Math.round(B[b.t].metal*UPCOST[b.l+1]),glass:Math.round(Math.max(8,B[b.t].glass)*UPCOST[b.l+1]),money:(B[b.t].money||0)*UPCOST[b.l+1]});
 const PAYS=['metal','glass','wood','money'];
-const refund=b=>Object.fromEntries(PAYS.map(k=>[k,Math.floor((b.t==='plaza'?(B.plaza[k]||0)+PLAZA.slice(2,b.l+1).reduce((n,c)=>n+(c[k]||0),0):(B[b.t][k]||0)*SPENT[b.l]+(b.l>3?HOUSE[k]||0:0))/2)]));
+const refund=b=>Object.fromEntries(PAYS.map(k=>[k,Math.floor(((B[b.t][k]||0)*SPENT[b.l]+(b.l>3?HOUSE[k]||0:0))/2)]));
 const can=c=>S.metal>=(c.metal||0)&&S.glass>=(c.glass||0)&&S.wood>=(c.wood||0)&&S.money>=(c.money||0);
 const pay=c=>{S.metal-=c.metal||0;S.glass-=c.glass||0;S.wood-=c.wood||0;S.money-=c.money||0};
-const why=(t,x,y)=>{const s=sz(t);if(s>1){for(let i=0;i<4;i++){const w=why1(t,x+i%2,y+(i>>1));if(w)return w}const n=node(x+1,y+1);return[n-1,n+1,n-M,n+M].some(a=>R.has(seg(a,n)))?'Une route traverse cet endroit.':''}return why1(t,x,y)};
+const why=(t,x,y)=>{const[w,d]=dim(t);if(t==='port'){if(S.ship!==null)return'Une navette est en route.';if(inside(x,y)&&far_(x+1,y+1)<PORT_FAR)return'À poser hors de la ville.'}
+  for(let j=0;j<d;j++)for(let i=0;i<w;i++){const q=why1(t,x+i,y+j);if(q)return q}
+  return under(t,x,y).some(n=>[n-1,n+1,n-M,n+M].some(a=>R.has(seg(a,n))))?'Une route traverse cet endroit.':''};
 const why1=(t,x,y)=>{ // raison d'un refus, '' si la pose est possible
   if(!inside(x,y))return'Hors de la carte.';const g=G[key(x,y)],d=B[t];
   if(g.k==='rock')return'Un rocher bloque cette case.';if(g.k==='eau')return'On ne construit pas sur l’eau.';
@@ -58,7 +61,7 @@ const planks=p=>p.filter(g=>!R.has(g)&&!RIMS.has(g)&&wet(g)).length*BRIDGE; // b
 const pave=p=>{S.paths=[...new Set([...S.paths,...p.filter(g=>!RIMS.has(g))])];relink()};
 function layRoad(p){const c={metal:roadCost(p),wood:planks(p)};if(!can(c))return toast(`Pas assez de ${c.metal>S.metal?'métal':'bois'} pour cette route.`),false;pay(c);pave(p);staff();return true}
 const linkCost=(b,p)=>(b.on===false?HOOK:0)+roadCost(p);
-const linkPath=b=>segs(way(around(b,sz(b.t||'solar')).map(n=>[n,0]),n=>L.has(n)?0:undefined,paved)||[]);
+const linkPath=b=>segs(way(around(b).map(n=>[n,0]),n=>L.has(n)?0:undefined,paved)||[]);
 /* pose : le prix comprend la route jusqu'au réseau */
 let GP={};const plot=()=>{const k=ghost.x+','+ghost.y+','+S.paths.length;if(GP.k!==k){const p=linkPath(ghost);GP={k,p,n:HOOK+roadCost(p),w:planks(p)}}return GP};
 const bill=()=>{const d=priceOf(ghost.t);return{...d,metal:d.metal+plot().n,wood:(d.wood||0)+plot().w}};

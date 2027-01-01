@@ -2,20 +2,22 @@
 /* ================= ÉTAT ================= */
 const VITRINE=['vitrine','village'].find(k=>new URLSearchParams(location.search).has(k)); // ?vitrine, ?village : villes de démonstration, sauvegardes à part
 const KEY=VITRINE?'eclore-'+VITRINE:'eclore-2',$=id=>document.getElementById(id);
-const fresh=seed=>({seed,n:N,wood:0,wide:false,cut:{},clear:[],name:'',money:0,...START,pop:0,landed:false,flights:0,ship:null,b:[],paths:[],gent:'',pend:{metal:0,glass:0},mk:{metal:0,glass:0},due:0,rained:false,chap:0,drizzle:240,sale:{metal:0,glass:0},folk:[],nid:0,bots:[['metal',.3],['glass',1.5],['metal',4]].map(([res,w])=>({k:'scout',res,w})),goal:0,keep:{metal:-1,glass:-1},soil:Array(N*N).fill(0),sick:Array(N*N).fill(0),air:0,clock:0,free:false,era:0,kids:[],bus:false,ev:null,calm:EVENTS.first,prev:'',next:'',seen:{},loot:[],debt:null,lack:0,come:0,time:0});
+const fresh=seed=>({seed,n:N,v:2,wood:0,wide:false,cut:{},clear:[],name:'',money:0,...START,pop:0,landed:false,flights:0,ship:null,b:[],paths:[],gent:'',pend:{metal:0,glass:0},mk:{metal:0,glass:0},due:0,rained:false,chap:0,drizzle:240,sale:{metal:0,glass:0},folk:[],nid:0,bots:[['metal',.3],['glass',1.5],['metal',4]].map(([res,w])=>({k:'scout',res,w})),goal:0,keep:{metal:-1,glass:-1},soil:Array(N*N).fill(0),sick:Array(N*N).fill(0),air:0,clock:0,free:false,era:0,kids:[],bus:false,ev:null,calm:EVENTS.first,prev:'',next:'',seen:{},loot:[],debt:null,lack:0,come:0,time:0});
 let S=fresh(Math.random()*1e9|0),speed=0,G=[],R=new Set(),L=new Set(),LS=new Set(),F,mode=null,sel=null,fam='res',more=false,ghost=null,ra=null,rb=null,path=null,naming=false,wipe=false,space=false,sv=0,crew=0;
 const key=(x,y)=>y*N+x, MID=N/2, far_=(x,y)=>Math.hypot(x+.5-MID,y+.5-MID), BX=MID-1,BY=MID-1;let RAY=RAYS[0];const inside=(x,y)=>far_(x,y)<=RAY; // terrain rond
 const isBase=(x,y)=>x>=BX&&x<BX+4&&y>=BY&&y<BY+2; // base 2×2, puis aire de navette 2×2
-const sz=t=>B[t].size||1;let BM=[],BMs=null,BMn=-1; // index des bâtiments par case
-const at=(x,y)=>{if(BMs!==S.b||BMn!==S.b.length){BMs=S.b;BMn=S.b.length;BM=[];for(const b of S.b){const s=sz(b.t);for(let j=0;j<s;j++)for(let i=0;i<s;i++)BM[key(b.x+i,b.y+j)]=b}}return x<0||y<0||x>=N||y>=N?undefined:BM[key(x,y)]};
+const dim=t=>B[t].size||[1,1];let BM=[],BMs=null,BMn=-1; // index des bâtiments par case
+const at=(x,y)=>{if(BMs!==S.b||BMn!==S.b.length){BMs=S.b;BMn=S.b.length;BM=[];for(const b of S.b){const[w,d]=dim(b.t);for(let j=0;j<d;j++)for(let i=0;i<w;i++)BM[key(b.x+i,b.y+j)]=b}}return x<0||y<0||x>=N||y>=N?undefined:BM[key(x,y)]};
 /* les routes suivent les bords des cases : un carrefour (node) est un coin de case, un tronçon (seg) relie deux carrefours voisins */
 const M=N+1,node=(x,y)=>y*M+x,nx_=n=>n%M,ny_=n=>n/M|0,seg=(a,b)=>Math.min(a,b)*2+(Math.abs(a-b)===1?0:1);
-let HEART=-1; // carrefour caché sous la place du village
+let HEART=new Set(); // carrefours cachés sous le port volant
 const core=(x,y)=>x>BX&&x<BX+4&&y>BY&&y<BY+2, rimAt=(x,y)=>x>=BX&&x<=BX+4&&y>=BY&&y<=BY+2&&!core(x,y);
-const onMap=(x,y)=>x>=0&&y>=0&&x<=N&&y<=N&&!core(x,y)&&node(x,y)!==HEART&&(inside(x,y)||inside(x-1,y)||inside(x,y-1)||inside(x-1,y-1));
+const onMap=(x,y)=>x>=0&&y>=0&&x<=N&&y<=N&&!core(x,y)&&!HEART.has(node(x,y))&&(inside(x,y)||inside(x-1,y)||inside(x,y-1)||inside(x-1,y-1));
 const RIMN=[],RIMS=new Set();{for(let y=BY;y<=BY+2;y++)for(let x=BX;x<=BX+4;x++)if(rimAt(x,y)){RIMN.push(node(x,y));if(rimAt(x+1,y)&&x<BX+4)RIMS.add(seg(node(x,y),node(x+1,y)));if(rimAt(x,y+1)&&y<BY+2)RIMS.add(seg(node(x,y),node(x,y+1)))}}
 const corners=(x,y)=>[node(x,y),node(x+1,y),node(x,y+1),node(x+1,y+1)].filter(n=>onMap(nx_(n),ny_(n)));
-const around=(b,s=sz(b.t))=>{const o=[];for(let j=0;j<=s;j++)for(let i=0;i<=s;i++)if(onMap(b.x+i,b.y+j)&&!(s>1&&i===1&&j===1))o.push(node(b.x+i,b.y+j));return o}; // carrefours au bord d'un bâtiment
+const around=b=>{const[w,d]=dim(b.t||'solar'),o=[];for(let j=0;j<=d;j++)for(let i=0;i<=w;i++)if(onMap(b.x+i,b.y+j)&&!(i&&j&&i<w&&j<d))o.push(node(b.x+i,b.y+j));return o};
+const under=(t,x,y)=>{const[w,d]=dim(t),o=[];for(let j=1;j<d;j++)for(let i=1;i<w;i++)o.push(node(x+i,y+j));return o}; // carrefours recouverts
+const port=()=>S.b.find(b=>b.t==='port'),plaza=()=>S.b.find(b=>b.t==='plaza'),dock=()=>{const b=port();return b?[b.x,b.y+1]:[BX+2,BY]}; // dock : là où se pose la navette // carrefours au bord d'un bâtiment
 const NEAR=[[1,0],[-1,0],[0,1],[0,-1]];
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
@@ -51,5 +53,7 @@ function recentre(o){const a=o.n||20,d=(N-a)/2;if(!d)return o;const K=k=>(k/a|0)
   for(const f of[...(o.folk||[]),...(o.kids||[])]){mv(f);for(const k of['j','h','pj','bed','on'])if(f[k])f[k]=J(f[k]);if(f.pts)f.pts=f.pts.map(J)}
   for(const q of o.bots||[]){if(q.pts)q.pts=q.pts.map(J);mv(q);if(q.hx!==undefined){q.hx+=d;q.hy+=d}}
   o.n=N;return o}
+/* ancienne petite place (2 × 2) : retirée et entièrement remboursée, la grande place remplace désormais la base */
+function oldPlaza(o){if(o.v)return;o.v=2;const b=o.b.find(b=>b.t==='plaza');if(o.goal>33)o.goal=33;if(!b)return;o.b=o.b.filter(q=>q!==b);const c=[[120,0,80,800],[150,150,140,2000],[250,200,240,4000]].slice(0,b.l+(b.site?1:0));for(const q of c)['metal','glass','wood','money'].forEach((k,i)=>o[k]=(o[k]||0)+q[i])}
 const nearBase=(x,y,m)=>x>=BX-m&&x<BX+4+m&&y>=BY-m&&y<BY+2+m;
 
