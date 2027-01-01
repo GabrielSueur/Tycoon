@@ -2,7 +2,7 @@
 /* ================= ÉTAT ================= */
 const VITRINE=['vitrine','village','max'].find(k=>new URLSearchParams(location.search).has(k)); // ?vitrine, ?village, ?max : villes de démonstration, sauvegardes à part
 const KEY=VITRINE?'eclore-'+VITRINE:'eclore-2',$=id=>document.getElementById(id);
-const fresh=seed=>({seed,n:N,v:3,wood:0,wide:false,cut:{},clear:[],name:'',money:0,...START,pop:0,landed:false,flights:0,ship:null,b:[],paths:[],gent:'',pend:{metal:0,glass:0},mk:{metal:0,glass:0},due:0,rained:false,chap:0,drizzle:240,sale:{metal:0,glass:0},folk:[],nid:0,bots:[['metal',.3],['glass',1.5],['metal',4]].map(([res,w])=>({k:'scout',res,w})),goal:0,keep:{metal:-1,glass:-1},soil:Array(N*N).fill(0),sick:Array(N*N).fill(0),air:0,clock:0,free:false,era:0,kids:[],bus:false,ev:null,calm:EVENTS.first,prev:'',next:'',seen:{},loot:[],debt:null,lack:0,come:0,time:0,melt:0});
+const fresh=seed=>({seed,n:N,v:4,wood:0,wide:false,cut:{},clear:[],name:'',money:0,...START,pop:0,landed:false,flights:0,ship:null,b:[],paths:[],gent:'',pend:{metal:0,glass:0},mk:{metal:0,glass:0},due:0,rained:false,chap:0,drizzle:240,sale:{metal:0,glass:0},folk:[],nid:0,bots:[['metal',.3],['glass',1.5],['metal',4]].map(([res,w])=>({k:'scout',res,w})),goal:0,keep:{metal:-1,glass:-1},soil:Array(N*N).fill(0),sick:Array(N*N).fill(0),air:0,clock:0,free:false,era:0,kids:[],bus:false,ev:null,calm:EVENTS.first,prev:'',next:'',seen:{},loot:[],debt:null,lack:0,come:0,time:0,melt:0,fauna:{},zt:0,trust:0,belly:null,born:0});
 let S=fresh(Math.random()*1e9|0),speed=0,G=[],R=new Set(),L=new Set(),LS=new Set(),F,mode=null,sel=null,fam='res',more=false,ghost=null,ra=null,rb=null,path=null,naming=false,wipe=false,space=false,sv=0,crew=0;
 const key=(x,y)=>y*N+x, MID=N/2, far_=(x,y)=>Math.hypot(x+.5-MID,y+.5-MID), BX=MID-1,BY=MID-1;let RAY=RAYS[0];const inside=(x,y)=>far_(x,y)<=RAY; // terrain rond
 const isBase=(x,y)=>x>=BX&&x<BX+4&&y>=BY&&y<BY+2; // base 2×2, puis aire de navette 2×2
@@ -57,5 +57,7 @@ function recentre(o){const a=o.n||20,d=(N-a)/2;if(!d)return o;const K=k=>(k/a|0)
 function oldPlaza(o){if(o.v)return;o.v=2;const b=o.b.find(b=>b.t==='plaza');if(o.goal>33)o.goal=33;if(!b)return;o.b=o.b.filter(q=>q!==b);const c=[[120,0,80,800],[150,150,140,2000],[250,200,240,4000]].slice(0,b.l+(b.site?1:0));for(const q of c)['metal','glass','wood','money'].forEach((k,i)=>o[k]=(o[k]||0)+q[i])}
 /* parties d'avant les pompes : les foreuses dont la glace a déjà fondu deviennent des pompes, pour ne pas manquer d'eau d'un coup */
 function oldDrills(o){if(o.v<3){o.v=3;for(const b of o.b)if(b.t==='drill'&&o.soil?.[key(b.x,b.y)]>=1){b.pump=1;if(b.site?.pump)b.site=null}}}
+/* trois objectifs se sont glissés dans la liste : la naissance, le potager, la boulangerie */
+function oldGoals(o){if(o.v<4){o.v=4;o.goal+=(o.goal>23)+(o.goal>32)+(o.goal>34);if(o.kids?.length)o.seen={...o.seen,bus:1}}}
 const nearBase=(x,y,m)=>x>=BX-m&&x<BX+4+m&&y>=BY-m&&y<BY+2+m;
 

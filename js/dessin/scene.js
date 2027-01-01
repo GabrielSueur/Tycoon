@@ -76,6 +76,7 @@ function frame(t){
   const near=1-ease(.14,.28,Z);if(near<1)for(const o of WILD)if(!o.t||o.d+7<front(LV.green)){o.a=1-near;O.push(o)}
   if(Z>.28)for(const o of S.bots)if(o.pts){const[x,y]=where(o);O.push({o:x+y-.99,abs:1,wx:x,wy:y,f:()=>ART.bot(o,AT)})}
   if(Z>.28)for(const f of all())if(f.act!=='in'&&f.act!=='exit')O.push({o:f.x+f.y-(at(Math.floor(f.x),Math.floor(f.y))?.t==='park'&&f.y%1>.1?.45:.99),abs:1,wx:f.x,wy:f.y,f:()=>ART.astro(f,AT+f.id)});
+  if(Z>.5)for(const z of ZOO)O.push({o:z.act==='fly'?997:z.k==='oiseau'?z.c[0]+z.c[1]+.5:z.x+z.y-(z.k==='papillon'?.7:.99),abs:1,wx:z.x,wy:z.y,f:()=>ART.pet(z,AT)});
   for(const l of S.loot)O.push({x:l.x,y:l.y,o:l.x+l.y-.02,key:'loot'+l.x%3,mv:1,f:()=>ART.loot(l,AT)});
   const ev=S.ev;if(ev?.k==='party'&&ev.sq)O.push({wx:BX+2,wy:BY+1,abs:1,o:BX+BY+6,f:()=>ART.confettis(BX,BY,AT)});else if(ev?.k==='party')O.push({x:ev.x,y:ev.y,o:ev.x+ev.y,f:()=>ART.party(AT)});if(ev?.k==='wreck')O.push({x:ev.x,y:ev.y,o:ev.x+ev.y+.05,f:()=>ART.wreck(ev,AT)});if(ev?.k==='meteor')for(const m of ev.l)O.push({o:998,abs:1,f:()=>ART.fall(m,ev.t)});
   for(const f of FLY)O.push({o:999,abs:1,f:()=>ART.drone(f,AT)});
@@ -94,6 +95,7 @@ function frame(t){
     lens();c.globalCompositeOperation='lighter';
     const glow=(x,y,z,q,a)=>{const[u,v]=P(x,y,z);c.globalAlpha=n*a;c.drawImage(LAMP,u-q,v-q*.8,q*2,q*1.6)};
     for(const b of S.b)if(trouble(b)!=='road'&&b.t!=='solar'){const[w,d]=dim(b.t),g=w>1;glow(b.x+(g?w/2:.55),b.y+(g?d/2:.6),9,g?95:b.t==='module'?40:30,g?.2:b.t==='module'?.5:.4)}
+    if(S.belly?.ph){const[x,y]=S.belly.h;glow(x+.5,y+.8,14,50+Math.sin(AT*2.2)*6,.7);glow(x+.5,y+.9,12,24,.8)}
     if(!PL){glow(BX+1,BY+1,12,58,.4);glow(BX+3,BY+1,3,48,.35)}for(const f of all())if(f.act!=='in'&&f.act!=='exit')glow(f.x,f.y,18,15,.7*(1-(f.o||0)*.75));for(const o of S.bots)if(o.pts){const[x,y]=where(o);glow(x,y,8,10,.5)}
     c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=n;c.drawImage(NIGHT,0,0,cv.width,cv.height);
     c.globalCompositeOperation='lighter';c.globalAlpha=n*.25;c.drawImage(NIGHT,0,0,cv.width,cv.height);

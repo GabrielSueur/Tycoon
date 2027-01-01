@@ -55,8 +55,8 @@ const fare=()=>S.landed?Math.round(SHIP.cost*SHIP.grow**S.flights):0;
 const boarding=()=>S.landed?[[F.home>=S.pop+CREW,`${CREW} places libres (${Math.max(0,F.home-S.pop)})`],[S.money>=fare(),'','money',fare()]]:checks();
 const canFly=()=>!film()&&S.ship===null&&!S.bus&&boarding().every(c=>c[0]);
 function land(){const[dx,dy]=dock(); // les colons descendent un par un
-  if(S.era){const n=Math.min(S.bus?3:2,KIDS-S.kids.length);for(let i=0;i<n;i++)S.kids.push(Object.assign(person(),{kid:1,m:.9,act:'exit',k:S.bus?i:3.5+i*.4,w:(S.bus?.5:3.4)+i*.75,civ:0,x:dx+1.05,y:dy+1.45}))}
-  if(S.bus){S.bus=false;FOLLOW={ids:S.kids.map(f=>f.id),t:9};return toast(`${S.kids.map(f=>f.name).join(', ')} : les premiers enfants de ${S.name} !`)}
+  if(S.bus||S.era&&has('school')()[0]){const n=Math.min(S.bus?3:2,KIDS-S.kids.length);for(let i=0;i<n;i++)S.kids.push(Object.assign(person(),{kid:1,age:BIRTHS.child+.5+i,m:.9,act:'exit',k:S.bus?i:3.5+i*.4,w:(S.bus?.5:3.4)+i*.75,civ:0,x:dx+1.05,y:dy+1.45}))}
+  if(S.bus){S.bus=false;const l=S.kids.filter(f=>f.act==='exit');FOLLOW={ids:l.map(f=>f.id),t:9};return toast(`${l.map(f=>f.name).join(', ')} : les premiers élèves de l’école !`)}
   const crew=[];for(let k=0;k<CREW&&S.folk.length<CROWD;k++){const f=person();Object.assign(f,{act:'exit',k,w:.5+k*.75,civ:0,x:dx+1.05,y:dy+1.45});S.folk.push(f);crew.push(f)}
   S.pop+=CREW;const first=!S.landed;S.landed=true;staff();
   if(first&&crew.length){FOLLOW={ids:crew.map(f=>f.id),t:11};if(cam.z<1.7)cam.z=1.7}

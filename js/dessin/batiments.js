@@ -176,7 +176,7 @@ const ART={
   const suit=SUITS[f.suit],job=f.act==='build'?'build':f.act==='work'&&f.j?at(...f.j)?.t:'',kind={nursery:'green',garden:'green',oxygen:'drill',bakery:'shop'}[job]||job;
   if(sel?.folk===f.id){c.beginPath();c.ellipse(a,b,11,5,0,0,7);c.fillStyle='#ffffffb0';c.fill()}
   c.beginPath();c.ellipse(a,b,6.4,2.7,0,0,7);c.fillStyle='#5a1f2466';c.fill();
-  c.save();c.translate(a,b);const ta=TALL*(f.kid?.7:1);c.scale(f.dir<0?-ta:ta,ta);
+  c.save();c.translate(a,b);const ta=TALL*tall(f);c.scale(f.dir<0?-ta:ta,ta);
   const R=(x,y,w,h,q,col)=>{c.beginPath();c.roundRect(x,y,w,h,q);c.fillStyle=col;c.fill()},limb=(x,y,u,v,w,col)=>line([[x,y],[u,v]],col,w);
   const leg=w&&(w.t===1?SKINS[f.id*7%4]:w.t===3?w.col:w.pants);limb(-2,-7,-2-sw*3.4,-1,3.6,leg||'#c9cfd8');limb(2.2,-7,2.2+sw*3.4,-1,3.6,leg||'#f2f4f6');if(w)for(const[x,y]of[[-2,-sw*3.4],[2.2,sw*3.4]])R(x+y-1.8,-1.6,4.6,2.8,1.3,'#4a3a36');
   c.translate(0,-bob);
@@ -201,12 +201,14 @@ const ART={
   else if(kind==='shop'){hand(8,-10);R(4,-15-Math.abs(Math.sin(t*3))*1.5,9,8,1,'#d9a066');R(7,-15-Math.abs(Math.sin(t*3))*1.5,2.4,8,0,'#a8703a')}
   else if(lead>.5&&lead<2.2)hand(6.2,-20+Math.sin(t*5)*.6);
   else if(lead>2.6&&lead<4.4){hand(10,-14.5);limb(-3.4,-14,-9.5,-14.5,3,w?sleeve:'#c9cfd8')}
+  else if(f.pram)hand(5.8,-11);
   else if(hop){hand(8,-21+Math.sin(t*9+f.id)*2)}
   else if(f.act==='wave'){hand(8.5,-22+Math.sin(t*9+f.id)*2.4)}
   else hand(4.6+(go?-sw*3:0),-8.5);
   if(f.act==='chat'&&Math.sin(t*1.6+f.dir*1.5)>0){R(5,-39,15,9,4,'#fff');for(let i=0;i<3;i++)R(8+i*3.4,-35.5+Math.sin(t*6+i)*.7,1.9,1.9,.9,'#6d5661')}
+  if(f.pram){c.translate(0,bob);pram(t,f.d*6||0)}
   c.restore();
-  if(sel?.folk===f.id){c.font='800 13px "Baloo 2",system-ui,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='#35202c';c.fillStyle='#fff';c.strokeText(f.name,a,b-30);c.fillText(f.name,a,b-30)}},
+  if(sel?.folk===f.id)label(f.name,a,b-30);else if(f.pram&&sel?.folk===f.pram)label(carried(f)?.name||'',a+(f.dir<0?-12:12),b-20)},
  pile(n,res){const col={metal:['#c9d5de','#566474','#93a1af'],glass:['#cdf5dc','#4fa878','#8fdcae'],ice:['#eefaff','#5fa9d0','#a5dcf3'],wood:['#e8bd86','#8a5530','#c98f4e']}[res];for(let i=0;i<n;i++)box(.9,.12+(i%3)*.17,.13,.13,(i/3|0)*6,6,...col)},
  bot(o,t){const[x,y,dir]=where(o),[a,b]=P(x,y),dig=o.ph===1,k=dig?Math.abs(Math.sin(t*9))*2:Math.abs(Math.sin(t*7+o.len))*.9;
   c.beginPath();c.ellipse(a,b,6.5,2.8,0,0,7);c.fillStyle='#5a1f2455';c.fill();
