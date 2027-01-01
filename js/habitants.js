@@ -117,7 +117,7 @@ function flow(){ // bilan de la colonie, par seconde
   f.sold={metal:0,glass:0};f.sales=0;f.ice=0;f.hold={water:0,food:0};for(const b of S.b)b.r=0;
   let sell=0;
   for(const b of on){const d=B[b.t],m=half(b)*MULT[b.l]*(d.use?pw:1)*(b.pump?PUMPS.gain:1)*(d.jobs?ROBOT*(1-(b.w||0)/d.jobs)+(b.w||0)/d.jobs*spirit(b):1);
-    for(const k in d.make||{})if(k!=='energy'){const v=m*(d.drink&&S.water<=0?.4:1)*(k==='glass'&&b.s<=0||k==='wood'&&!trees(b).length?0:1)*d.make[k];f[k]+=v;b.r=v;if(k==='water')f.ice+=v}
+    for(const k in d.make||{})if(k!=='energy'){const v=m*(d.drink&&S.water<=0?.4:1)*(k==='glass'&&b.s<=0||k==='wood'&&!trees(b).length?0:1)*d.make[k];f[k]+=v;b.r=v;if(k==='water'&&!b.pump)f.ice+=v}
     if(d.hold)f.hold[d.hold[0]]+=d.hold[1]*MULT[b.l];if(d.drink)f.water-=d.drink*m;if(d.sell){sell+=d.sell*m;f.store+=150*b.l}}
   if(S.landed)for(const k of['metal','glass']){if(S.keep[k]<0)continue;const v=Math.min(sell,Math.max(0,f[k]+(S[k]-S.sale[k]-S.keep[k])*.5));sell-=v;f[k]-=v;f.sold[k]=v;f.money+=v*TRADE[k].sell;f.sales+=v*TRADE[k].sell}
   return f;

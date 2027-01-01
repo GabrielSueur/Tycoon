@@ -9,7 +9,7 @@ function bareCell(x,y,g,pass){const{v,w}=g; // 1 : couleur, 2 : détails
 function lifeCell(x,y,g,q,i){ // le sol vivant d'une case : q = état (0 à 6), i = jaunissement
   const cell=(x,y,col,a)=>{if(a>0){c.globalAlpha=a;quad(x-.01,y-.01,1.02,1.02,col);c.globalAlpha=1}};
   if(!q)return;const h=part(q,0),w=part(q,1),e=part(q,2),a=g.k==='fault'?.35:g.k==='ore'?.55:1;
-    if(g.k==='ice'){cell(x,y,['#4fa6cf','#58aed4'][g.v*2|0],h);if(h<1||e<1){c.globalAlpha=1-e*.7;quad(x+.2,y+.25,.3*(1.6-h),.25*(1.6-h),'#dff4fb');c.globalAlpha=1}c.globalAlpha=h;line([P(x+.2,y+.7),P(x+.45,y+.66),P(x+.7,y+.72)],'#bfe8f7',1.3);c.globalAlpha=1;return}
+    if(g.k==='ice'){cell(x,y,['#4fa6cf','#58aed4'][g.v*2|0],h);if(h<1){c.globalAlpha=1-h;quad(x+.2,y+.25,.3*(1.6-h),.25*(1.6-h),'#dff4fb');c.globalAlpha=1}c.globalAlpha=h;line([P(x+.2,y+.7),P(x+.45,y+.66),P(x+.7,y+.72)],'#bfe8f7',1.3);c.globalAlpha=1;return}
     cell(x,y,['#c4825a','#bf7c55','#c98a61','#ba7750'][g.v*4|0],h*.9*a);cell(x,y,['#7d5140','#84563f','#775043','#8a5b45'][g.v*4|0],w*.9*a);
     const G1=['#6fae4f','#7ab957','#65a448','#84c061'][g.v*4|0],col=hue(hue(G1,['#5b9c41','#67a94a','#549639','#70b04f'][g.v*4|0],part(q,4)*.8),'#cdb55a',i);cell(x,y,col,e*a);
     if(!g.k&&g.v<.12&&w>0){c.globalAlpha=w;oval(x+.5,y+.5,.2+w*.16,0,'#3f93bd');oval(x+.47,y+.47,.14+w*.13,0,'#6cc0e2');c.globalAlpha=1}

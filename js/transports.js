@@ -1,6 +1,6 @@
 // Robots, ventes et navette
-/* robots porteurs : le stock ne monte qu'à la livraison */
-const cargo=b=>{const m=B[b.t].make||{};return m.metal?'metal':m.glass?'glass':m.water?'ice':m.wood?'wood':''};
+/* robots porteurs : le stock ne monte qu'à la livraison ; une pompe envoie son eau directement, sans robot */
+const cargo=b=>{if(b.pump)return'';const m=B[b.t].make||{};return m.metal?'metal':m.glass?'glass':m.water?'ice':m.wood?'wood':''};
 const stock=k=>k==='ice'?'water':k; // la glace livrée devient de l'eau
 const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],ctr=(x,y)=>[x+.5,y+.5];
 let FX=[];const GARAGE=[node(BX+4,BY),node(BX+4,BY+1)];
