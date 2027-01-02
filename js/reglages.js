@@ -105,6 +105,10 @@ const GOALS=[
  ['Franchir l’eau avec un pont',()=>[S.paths.some(wet)?1:0,1],{metal:80,glass:40}],
  ['Ajouter une fontaine à la place',()=>[square(),2],{wood:60,money:500},'centre'],
  ['Ouvrir le marché sur la place',()=>[square(),3],{metal:150,money:1000},'centre']];
+/* un chapitre : [titre, phrase, couleur de la petite planète] ; affiché en grand par chapitre() dans js/interface.js */
+const CHAPITRES=[
+ ['Une planète morte',()=>`Rendez ${S.name} vivante, jusqu’à sa première pluie.`,'#d9734a'],
+ ['Le village',()=>`La pluie est tombée. ${S.name} vit par elle-même, et la forêt pousse.`,'#5faa4c']];
 const CHAP1=32; // nombre d'objectifs du chapitre 1
 const square=()=>S.b.find(b=>b.t==='plaza')?.l||0;
 const STEP1=14; // nombre d'objectifs de l'étape 1
