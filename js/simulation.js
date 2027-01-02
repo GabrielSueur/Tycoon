@@ -39,7 +39,7 @@ function tick(dt){
   if(dry){S.lack+=dt;if(S.lack>GRACE&&S.pop>CORE&&upset()){const who=leave();S.lack=GRACE-15;toast(`${who} : il manque ${S.water<=0?"de l'eau":'de la nourriture'}.`)}}
   else{S.lack=Math.max(0,S.lack-dt*2);
     if(S.pop>Math.max(CORE,F.home)){S.come+=dt;if(S.come>GRACE&&upset()){S.come=GRACE-15;toast(`${leave()} : il manque des logements.`)}}else S.come=0}
-  const g=GOALS[S.goal];if(g){const[a,b]=g[1]();if(a>=b){S.goal++;for(const k in g[2])S[k]+=g[2][k];son(S.goal===CHAP1||S.goal===GOALS.length?'chapitre':'objectif');toast(S.goal===CHAP1?`Chapitre 1 terminé. ${S.name} est vivante !`:S.goal===GOALS.length?'La place du village est terminée !':S.goal===STEP1?`${S.name} est prête à éclore !`:`Objectif atteint : ${prize(g[2])}`)}}
+  const g=GOALS[S.goal];if(g){const[a,b]=g[1]();if(a>=b){S.goal++;for(const k in g[2])S[k]+=g[2][k];son(S.goal===GOALS.length?'chapitre':'objectif');toast(S.goal===CHAP1?`Le terrain s’agrandit : forêt, rivière et lac ! ${prize(g[2])}`:S.goal===GOALS.length?'La place du village est terminée !':S.goal===STEP1?`${S.name} est prête à éclore !`:`Objectif atteint : ${prize(g[2])}`)}}
 }
 const priceOf=t=>{const d=B[t],q=1+(RISE[t]||RISES)*S.b.filter(b=>b.t===t).length,f=v=>v?Math.min(PMAX,Math.round(v*q)):0;return{...d,t,metal:f(d.metal),glass:f(d.glass)}};
 const buyCost=k=>Math.round(20*TRADE[k].buy*(1+MARKET.up*Math.ceil(S.mk[k]-1e-9)));

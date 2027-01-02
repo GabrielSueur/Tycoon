@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <meta name="description" content="Éclore : rendez une planète morte vivante. Jeu de construction pour téléphone.">
 <meta name="theme-color" content="#e98a55">
-<link rel="stylesheet" href="css/style.css?v=18">
+<link rel="stylesheet" href="css/style.css?v=19">
 </head>
 <body>
 <canvas id="map" tabindex="0" aria-label="Carte de la planète. Glisser pour se déplacer, pincer pour zoomer, toucher pour choisir."></canvas>
@@ -15,35 +15,36 @@
   <button id="res" class="panel" aria-label="Ressources, toucher pour le détail"></button>
   <button id="goal"></button>
 </div>
+<div id="chap" role="dialog" aria-label="Nouveau chapitre" hidden></div>
 <div id="dock">
   <div id="toast" role="status"></div>
   <div class="tools"><div class="speed panel"><button id="space" data-a="space" aria-label="Voir la planète depuis l'espace"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" fill="currentColor"/><path d="M4 16.5C-1 21 8 19 14 14.500S25 3 19.500 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="ship" data-a="ship" aria-label="Navette"><svg class="i" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 1q6 5 6 13H6q0-8 6-13zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5 12v7l3-3zM19 12v7l-3-3zM9 16h6l-3 7z"/></svg></button></div><div class="speed panel"><button id="bell" data-a="alert" aria-label="Alertes"><svg class="i" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a2 2 0 0 1 2 2c3 1 5 3.500 5 7v5l2 3H3l2-3v-5c0-3.500 2-6 5-7a2 2 0 0 1 2-2zM9 20.500h6a3 3 0 0 1-6 0z"/></svg><b hidden></b></button><button id="boost" data-a="boost" aria-label="Améliorer les bâtiments"><svg class="i" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l9 9h-5v6H8v-6H3zM8 19h8v3H8z"/></svg></button></div></div>
   <div id="sheet" class="panel"></div>
 </div>
 
-<script src="js/reglages.js?v=18"></script>
-<script src="js/etat.js?v=18"></script>
-<script src="js/son.js?v=18"></script>
-<script src="js/reseau.js?v=18"></script>
-<script src="js/habitants.js?v=18"></script>
-<script src="js/planete.js?v=18"></script>
-<script src="js/animaux.js?v=18"></script>
-<script src="js/naissance.js?v=18"></script>
-<script src="js/transports.js?v=18"></script>
-<script src="js/evenements.js?v=18"></script>
-<script src="js/pluie.js?v=18"></script>
-<script src="js/simulation.js?v=18"></script>
-<script src="js/dessin/batiments.js?v=18"></script>
-<script src="js/dessin/animaux.js?v=18"></script>
-<script src="js/dessin/village.js?v=18"></script>
-<script src="js/dessin/vie.js?v=18"></script>
-<script src="js/dessin/sol.js?v=18"></script>
-<script src="js/dessin/monde.js?v=18"></script>
-<script src="js/dessin/scene.js?v=18"></script>
-<script src="js/interface.js?v=18"></script>
-<script src="js/gestes.js?v=18"></script>
-<script src="js/compte.js?v=18"></script>
-<script src="js/vitrine.js?v=18"></script>
-<script src="js/demarrage.js?v=18"></script>
+<script src="js/reglages.js?v=19"></script>
+<script src="js/etat.js?v=19"></script>
+<script src="js/son.js?v=19"></script>
+<script src="js/reseau.js?v=19"></script>
+<script src="js/habitants.js?v=19"></script>
+<script src="js/planete.js?v=19"></script>
+<script src="js/animaux.js?v=19"></script>
+<script src="js/naissance.js?v=19"></script>
+<script src="js/transports.js?v=19"></script>
+<script src="js/evenements.js?v=19"></script>
+<script src="js/pluie.js?v=19"></script>
+<script src="js/simulation.js?v=19"></script>
+<script src="js/dessin/batiments.js?v=19"></script>
+<script src="js/dessin/animaux.js?v=19"></script>
+<script src="js/dessin/village.js?v=19"></script>
+<script src="js/dessin/vie.js?v=19"></script>
+<script src="js/dessin/sol.js?v=19"></script>
+<script src="js/dessin/monde.js?v=19"></script>
+<script src="js/dessin/scene.js?v=19"></script>
+<script src="js/interface.js?v=19"></script>
+<script src="js/gestes.js?v=19"></script>
+<script src="js/compte.js?v=19"></script>
+<script src="js/vitrine.js?v=19"></script>
+<script src="js/demarrage.js?v=19"></script>
 </body>
 </html>

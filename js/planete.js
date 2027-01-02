@@ -15,7 +15,7 @@ function fell(b){const k=trees(b).sort((p,q)=>Math.hypot(p%N-b.x,(p/N|0)-b.y)-Ma
 const regrow=dt=>{for(const k in S.cut)if((S.cut[k]+=dt/TREE.grow)>=1)delete S.cut[k]};
 /* le village : le terrain s'élargit sous les yeux du joueur */
 let GROW=null;
-function widen(){S.wide=true;RAY=RAYS[1];for(let k=0;k<N*N;k++)if(inside(k%N,k/N|0)&&far_(k%N,k/N|0)>RAYS[0])S.soil[k]=Math.max(S.soil[k],4.4);makeWild();survey();paintLife();ROADS=null;GROW={t:0};son('chapitre');toast('Le terrain s’agrandit : une forêt, une rivière et un lac !')}
+function widen(){S.wide=true;RAY=RAYS[1];for(let k=0;k<N*N;k++)if(inside(k%N,k/N|0)&&far_(k%N,k/N|0)>RAYS[0])S.soil[k]=Math.max(S.soil[k],4.4);makeWild();survey();paintLife();ROADS=null;GROW={t:0};toast('Le terrain s’agrandit : une forêt, une rivière et un lac !')}
 let SPROUT=[]; // cases qui viennent de verdir : quelques feuilles s'envolent
 function bloom(dt){
   const hot=new Set(),hotOk=new Set(),wet=new Set(),wetOk=new Set();
