@@ -1,8 +1,8 @@
 // Boucle du jeu, chantiers, pose et prix
 function build(dt){ // chantiers : le nouveau niveau n'arrive qu'à la fin
   for(const b of sites()){const was=b.site.t;b.site.t+=dt;if(b.t==='plaza'&&!b.l&&was<b.site.d-15&&b.site.t>=b.site.d-15)for(const f of all()){const h=f.h&&at(...f.h);if(h&&!f.ill&&!['exit','hush','build','in'].includes(f.act)){f.bed=f.h;goTo(f,h.x+.5,h.y+1,'in')}} // chacun rentre se changer
-    if(b.site.t<b.site.d)continue;if(b.site.pump){b.site=null;b.pump=1;FX.push({m:'Pompe !',x:b.x,y:b.y,col:'#9fdcff',t:0});continue}b.site=null;b.l++;staff();if(b.t==='plaza'){if(b.l<2)opening();else toast(b.l<3?'La fontaine est ouverte !':'Le marché est ouvert !');continue}FX.push({m:b.l>3?'Maison !':`Niveau ${b.l}`,x:b.x,y:b.y,col:'#fff',t:0})}
-  if(!S.era&&S.landed&&LV.all>=HAMLET.all&&S.pop>=HAMLET.pop){S.era=1;toast(`${S.name} devient un hameau : place aux maisons et aux parcs !`)}}
+    if(b.site.t<b.site.d)continue;if(b.site.pump){b.site=null;b.pump=1;son('pompe',b.x,b.y);FX.push({m:'Pompe !',x:b.x,y:b.y,col:'#9fdcff',t:0});continue}b.site=null;b.l++;staff();if(b.t==='plaza'){if(b.l<2)opening();else son('chapitre'),toast(b.l<3?'La fontaine est ouverte !':'Le marché est ouvert !');continue}son(b.l>3?'maison':'niveau',b.x,b.y);FX.push({m:b.l>3?'Maison !':`Niveau ${b.l}`,x:b.x,y:b.y,col:'#fff',t:0})}
+  if(!S.era&&S.landed&&LV.all>=HAMLET.all&&S.pop>=HAMLET.pop){S.era=1;son('chapitre');toast(`${S.name} devient un hameau : place aux maisons et aux parcs !`)}}
 function gang(b){ // deux colons proches viennent travailler sur le chantier
   if(night()>.5)return;const c=S.folk.filter(f=>!f.ill&&!f.pram&&!S.belly?.p.includes(f.id)&&!['exit','hush','build','party'].includes(f.act)&&!(f.act==='go'&&(f.next==='hush'||f.next==='build'))&&!SCENE?.ids.includes(f.id));
   c.sort((p,q)=>(p.j?3:0)+Math.hypot(p.x-b.x,p.y-b.y)-(q.j?3:0)-Math.hypot(q.x-b.x,q.y-b.y));
@@ -14,7 +14,7 @@ function levy(){const total=Math.floor(S.due);if(total<1)return;S.due-=total;S.m
   let q=S.b.filter(b=>b.t==='module').map(b=>[b.x,b.y,payers(b)]).filter(q=>q[2]);if(!q.length)q=[[BX+.5,BY+.5,1]];
   const sum=q.reduce((n,q)=>n+q[2],0);let seen=0,paid=0;COINS=q.sort((a,b)=>a[0]+a[1]-b[0]-b[1]).map(([x,y,n],i)=>{seen+=n;const v=Math.round(total*seen/sum)-paid;paid+=v;return{x,y,n:v,t:-Math.min(i*.18,2.5)}});
   const m=market();S.money+=m;if(m)COINS.push({x:BX+2.9,y:BY+.1,n:m,t:-.4});
-  toast(`Impôt du jour : +${f0(total)} €${m?`, marché : +${f0(m)} €`:''}`)}
+  son('impot');toast(`Impôt du jour : +${f0(total)} €${m?`, marché : +${f0(m)} €`:''}`)}
 const market=()=>square()>2?Math.round(S.pop*MARKET_DAY):0;
 const room=k=>F.store+(F.hold[k]||0); // place en réserve, avec châteaux d'eau et greniers
 function tick(dt){
@@ -24,7 +24,7 @@ function tick(dt){
   for(const k of['metal','glass']){S.mk[k]=Math.max(0,S.mk[k]-dt/MARKET.cool);S.sale[k]=S.keep[k]<0?0:Math.min(Math.max(0,S[k]-S.keep[k]+5),S.sale[k]+F.sold[k]*dt);if(S[k]<F.store)S.pend[k]=Math.min(20,S.pend[k]+BASE[k]*dt)}
   for(const b of S.b)if(cargo(b)){b.q=Math.min(60*b.l,(b.q||0)+b.r*dt);if(cargo(b)==='wood'&&(b.cut=(b.cut||0)+b.r*dt)>=TREE.wood){b.cut-=TREE.wood;fell(b)}if(cargo(b)==='glass')b.s=Math.max(0,(b.s??6)-b.r*dt)}
   for(const b of S.b)if(b.pump){if(b.q){S.water=Math.max(S.water,Math.min(room('water'),S.water+b.q));b.q=0} // la glace qui attendait rejoint la réserve
-    b.jet=(b.jet||0)+b.r*dt;const n=20*MULT[b.l];if(b.jet>=n){b.jet=0;if(S.water<room('water')-1&&FX.length<9)FX.push({m:`+${f0(n)} eau`,x:b.x,y:b.y,col:'#9fdcff',t:0})}}
+    b.jet=(b.jet||0)+b.r*dt;const n=20*MULT[b.l];if(b.jet>=n){b.jet=0;if(S.water<room('water')-1&&FX.length<9){FX.push({m:`+${f0(n)} eau`,x:b.x,y:b.y,col:'#9fdcff',t:0});son('eau',b.x,b.y)}}}
   let gap=F.prod-F.use;const sunny=gap>=0&&night()<.5; // le jour, si rien ne manque, toutes les batteries se remplissent ensemble (une minute)
   for(const b of S.b){const d=B[b.t];if(!d.cap||!linked(b))continue;const m=MULT[b.l];if(sunny){b.e=Math.min(d.cap*m,(b.e||0)+DAY.flow*m*dt);continue}const v=Math.max(-(b.e||0),Math.min(d.cap*m-(b.e||0),Math.max(-DAY.flow*m*dt,Math.min(DAY.flow*m*dt,gap*dt))));b.e=(b.e||0)+v;gap-=v/dt}
   if(S.landed){const n=night(),d=S.clock/DAY.len|0;S.clock+=dt;if((S.clock/DAY.len|0)>d)levy();if(n<.5&&night()>=.5&&S.clock<DAY.len)toast('La nuit tombe : les panneaux solaires produisent moitié moins.')}
@@ -34,12 +34,12 @@ function tick(dt){
   if(SCENE)play(dt);else if(!RAIN&&!S.free&&LV.all>=BREATH&&S.air>=BREATH&&night()<.1&&!mode&&!space&&S.ship===null&&!S.ev)openScene();
   drive(dt);ferry(dt);walk(dt);
   for(const k of['water','food'])S[k]=Math.max(0,Math.min(Math.max(room(k),S[k]),S[k]+(F[k]-(k==='water'?F.ice:0))*dt));
-  if(S.ship!==null){const a=S.ship;S.ship+=dt;if(a<DOCK.land&&S.ship>=DOCK.land)land();if(S.ship>=DOCK.end)S.ship=null}
+  if(S.ship!==null){const a=S.ship;S.ship+=dt;if(a<DOCK.land&&S.ship>=DOCK.land)land();if(a<DOCK.go-.3&&S.ship>=DOCK.go-.3)son('envol');if(S.ship>=DOCK.end)S.ship=null}
   const dry=S.water<=0&&F.water<0||S.food<=0&&F.food<0;
   if(dry){S.lack+=dt;if(S.lack>GRACE&&S.pop>CORE&&upset()){const who=leave();S.lack=GRACE-15;toast(`${who} : il manque ${S.water<=0?"de l'eau":'de la nourriture'}.`)}}
   else{S.lack=Math.max(0,S.lack-dt*2);
     if(S.pop>Math.max(CORE,F.home)){S.come+=dt;if(S.come>GRACE&&upset()){S.come=GRACE-15;toast(`${leave()} : il manque des logements.`)}}else S.come=0}
-  const g=GOALS[S.goal];if(g){const[a,b]=g[1]();if(a>=b){S.goal++;for(const k in g[2])S[k]+=g[2][k];toast(S.goal===CHAP1?`Chapitre 1 terminé. ${S.name} est vivante !`:S.goal===GOALS.length?'La place du village est terminée !':S.goal===STEP1?`${S.name} est prête à éclore !`:`Objectif atteint : ${prize(g[2])}`)}}
+  const g=GOALS[S.goal];if(g){const[a,b]=g[1]();if(a>=b){S.goal++;for(const k in g[2])S[k]+=g[2][k];son(S.goal===CHAP1||S.goal===GOALS.length?'chapitre':'objectif');toast(S.goal===CHAP1?`Chapitre 1 terminé. ${S.name} est vivante !`:S.goal===GOALS.length?'La place du village est terminée !':S.goal===STEP1?`${S.name} est prête à éclore !`:`Objectif atteint : ${prize(g[2])}`)}}
 }
 const priceOf=t=>{const d=B[t],q=1+(RISE[t]||RISES)*S.b.filter(b=>b.t===t).length,f=v=>v?Math.min(PMAX,Math.round(v*q)):0;return{...d,t,metal:f(d.metal),glass:f(d.glass)}};
 const buyCost=k=>Math.round(20*TRADE[k].buy*(1+MARKET.up*Math.ceil(S.mk[k]-1e-9)));
@@ -62,7 +62,7 @@ const block=(x,y)=>!inside(x,y)||G[key(x,y)].k==='rock'||G[key(x,y)].k==='eau'||
 const roadCost=p=>p.filter(g=>!R.has(g)&&!RIMS.has(g)).length*ROAD;
 const planks=p=>p.filter(g=>!R.has(g)&&!RIMS.has(g)&&wet(g)).length*BRIDGE; // bois des ponts
 const pave=p=>{S.paths=[...new Set([...S.paths,...p.filter(g=>!RIMS.has(g))])];relink()};
-function layRoad(p){const c={metal:roadCost(p),wood:planks(p)};if(!can(c))return toast(`Pas assez de ${c.metal>S.metal?'métal':'bois'} pour cette route.`),false;pay(c);pave(p);staff();return true}
+function layRoad(p){const c={metal:roadCost(p),wood:planks(p)};if(!can(c))return toast(`Pas assez de ${c.metal>S.metal?'métal':'bois'} pour cette route.`),son('non'),false;son('route');pay(c);pave(p);staff();return true}
 const linkCost=(b,p)=>(b.on===false?HOOK:0)+roadCost(p);
 const linkPath=b=>segs(way(around(b).map(n=>[n,0]),n=>L.has(n)?0:undefined,paved)||[]);
 /* pose : le prix comprend la route jusqu'au réseau */

@@ -27,7 +27,7 @@ const quiet=()=>!mode&&!sel&&!space&&!SCENE&&!BIRTH&&!RAIN&&!GROW&&!S.ev&&!S.bus
 function welcome(){ // une nouvelle espèce arrive : un message, et la caméra la montre une fois
   if((S.zt-=1)>0||!quiet())return;
   const k=Object.keys(FAUNA).find(k=>!S.fauna[k]&&FAUNA[k].when()&&HABITAT[k]().length);if(!k)return;
-  S.fauna[k]=(S.clock/DAY.len|0)+1;S.zt=FAUNE_GAP;zhome[k]=HABITAT[k]();const a=birthOf(k,1);census();FOLLOW={ids:[a.id],t:6,near:1.9};toast(FAUNA[k].hello)}
+  S.fauna[k]=(S.clock/DAY.len|0)+1;S.zt=FAUNE_GAP;zhome[k]=HABITAT[k]();const a=birthOf(k,1);census();FOLLOW={ids:[a.id],t:6,near:1.9};toast(FAUNA[k].hello);son(k)}
 /* déplacements */
 function trot(a,x,y,v){const n=steps(a.x,a.y,x,y),p=n.map(n=>[nx_(n),ny_(n)]);if(segs(n).some(wet)){a.w=1;return}a.v=v;a.d=0;a.pts=[[a.x,a.y],...p,[x,y]];a.act='go'}
 const face=(a,x,y)=>{const s=(x-a.x)-(y-a.y);if(Math.abs(s)>.004)a.dir=Math.sign(s)};
