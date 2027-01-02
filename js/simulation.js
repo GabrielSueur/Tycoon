@@ -18,7 +18,7 @@ function levy(){const total=Math.floor(S.due);if(total<1)return;S.due-=total;S.m
 const market=()=>square()>2?Math.round(S.pop*MARKET_DAY):0;
 const room=k=>F.store+(F.hold[k]||0); // place en réserve, avec châteaux d'eau et greniers
 function tick(dt){
-  build(dt);happen(dt);nurse(dt);birth(dt);fauna(dt);
+  build(dt);happen(dt);nurse(dt);birth(dt);fauna(dt);revel(dt);explore(dt);
   if((crew-=dt)<0){crew=4;staff()}
   F=flow();S.time+=dt;S.due+=F.tax*dt;
   for(const k of['metal','glass']){S.mk[k]=Math.max(0,S.mk[k]-dt/MARKET.cool);S.sale[k]=S.keep[k]<0?0:Math.min(Math.max(0,S[k]-S.keep[k]+5),S.sale[k]+F.sold[k]*dt);if(S[k]<F.store)S.pend[k]=Math.min(20,S.pend[k]+BASE[k]*dt)}
@@ -39,7 +39,7 @@ function tick(dt){
   if(dry){S.lack+=dt;if(S.lack>GRACE&&S.pop>CORE&&upset()){const who=leave();S.lack=GRACE-15;toast(`${who} : il manque ${S.water<=0?"de l'eau":'de la nourriture'}.`)}}
   else{S.lack=Math.max(0,S.lack-dt*2);
     if(S.pop>Math.max(CORE,F.home)){S.come+=dt;if(S.come>GRACE&&upset()){S.come=GRACE-15;toast(`${leave()} : il manque des logements.`)}}else S.come=0}
-  const g=GOALS[S.goal];if(g){const[a,b]=g[1]();if(a>=b){S.goal++;for(const k in g[2])S[k]+=g[2][k];son(S.goal===GOALS.length?'chapitre':'objectif');toast(S.goal===CHAP1?`Le terrain s’agrandit : forêt, rivière et lac ! ${prize(g[2])}`:S.goal===GOALS.length?'La place du village est terminée !':S.goal===STEP1?`${S.name} est prête à éclore !`:`Objectif atteint : ${prize(g[2])}`)}}
+  const g=GOALS[S.goal];if(g){const[a,b]=g[1]();if(a>=b){S.goal++;for(const k in g[2])S[k]+=g[2][k];son(S.goal===GOALS.length||S.goal===CHAP2?'chapitre':'objectif');toast(S.goal===CHAP1?`Le terrain s’agrandit : forêt, rivière et lac ! ${prize(g[2])}`:S.goal===GOALS.length?'La base d’exploration est installée !':S.goal===CHAP2?`La place du village est terminée ! ${prize(g[2])}`:S.goal===STEP1?`${S.name} est prête à éclore !`:`Objectif atteint : ${prize(g[2])}`)}}
 }
 const priceOf=t=>{const d=B[t],q=1+(RISE[t]||RISES)*S.b.filter(b=>b.t===t).length,f=v=>v?Math.min(PMAX,Math.round(v*q)):0;return{...d,t,metal:f(d.metal),glass:f(d.glass)}};
 const buyCost=k=>Math.round(20*TRADE[k].buy*(1+MARKET.up*Math.ceil(S.mk[k]-1e-9)));

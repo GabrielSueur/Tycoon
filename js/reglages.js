@@ -104,11 +104,22 @@ const GOALS=[
  ['Ouvrir une boulangerie',has('bakery'),{metal:80,money:300}],
  ['Franchir l’eau avec un pont',()=>[S.paths.some(wet)?1:0,1],{metal:80,glass:40}],
  ['Ajouter une fontaine à la place',()=>[square(),2],{wood:60,money:500},'centre'],
- ['Ouvrir le marché sur la place',()=>[square(),3],{metal:150,money:1000},'centre']];
+ ['Ouvrir le marché sur la place',()=>[square(),3],{metal:150,money:1000},'centre'],
+ ['Fêter le village, un soir sur la place',()=>[S.fete?1:0,1],{money:1500},'centre'],
+ ['Choisir un lieu à explorer',()=>[S.expo?1:0,1],{wood:60},'explore'],
+ ['Poser la base d’exploration',()=>[S.expo?.st>2?1:0,1],{metal:150,glass:100},'explore']];
 /* un chapitre : [titre, phrase, couleur de la petite planète] ; affiché en grand par chapitre() dans js/interface.js */
 const CHAPITRES=[
  ['Une planète morte',()=>`Rendez ${S.name} vivante, jusqu’à sa première pluie.`,'#d9734a'],
- ['Le village',()=>`La pluie est tombée. ${S.name} vit par elle-même, et la forêt pousse.`,'#5faa4c']];
+ ['Le village',()=>`La pluie est tombée. ${S.name} vit par elle-même, et la forêt pousse.`,'#5faa4c'],
+ ['L’exploration',()=>`Une lumière brille au loin. Partez découvrir ${S.name}.`,'#4f9ec4']];
+const EXPO={cost:{metal:250,glass:200,wood:200,money:4000},time:14}; // expédition : prix du vaisseau et de son matériel, installation de la base (s)
+/* lieux à explorer : richesse, phrase, petite image */
+const LIEUX={
+ mer:{name:'Bord de mer',bien:'Poisson',vers:'le bord de mer',mot:'Une grande plage, des palmiers et une eau pleine de poissons.',img:'<path d="M0 20q6-4 12 0t12 0 12 0 12 0v12H0z" fill="#4fa3cc"/><path d="M0 20Q14 12 26 20H0z" fill="#ecd9a0"/><path d="M14 17q-1-7 2-11" stroke="#a9794d" stroke-width="2" fill="none"/><path d="M16 6q-7-4-10 2 6-2 10-2 6-3 10 3-5-3-10-3z" fill="#4c9150"/>'},
+ mont:{name:'Montagne',bien:'Pierre',vers:'la montagne',mot:'De hauts sommets enneigés et de la belle pierre pour bâtir.',img:'<path d="M2 30 18 6l16 24z" fill="#8b868d"/><path d="M20 30 33 13l13 17z" fill="#a59d9a"/><path d="M18 6l6 9-4-1-3 3-4-4z" fill="#fff"/><path d="M33 13l4 5-4-1-3 1z" fill="#fff"/>'},
+ plaine:{name:'Grande plaine',bien:'Blé',vers:'la grande plaine',mot:'Une terre plate et dorée, parfaite pour de grands champs de blé.',img:'<path d="M0 18q24-8 48 0v14H0z" fill="#e3b548"/><path d="M0 24q24-7 48 0M0 29q24-6 48 0" stroke="#c08f2e" stroke-width="2" fill="none"/><circle cx="37" cy="8" r="5" fill="#ffcf6b"/>'}};
+const CHAP2=41; // nombre d'objectifs jusqu'au marché, avant la fête
 const CHAP1=32; // nombre d'objectifs du chapitre 1
 const square=()=>S.b.find(b=>b.t==='plaza')?.l||0;
 const STEP1=14; // nombre d'objectifs de l'étape 1

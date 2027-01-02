@@ -3,8 +3,8 @@
 const pt=new Map();let moved=0,grab=false,span=0;
 const zoom=(k,px,py)=>{if(TRAVEL)return;if(RAIN)RAIN.own=true;const stay=mode||naming||film(),a=toSpot(px,py),z=cam.z;cam.z=Math.max(stay?.3:ZF*.9,Math.min(3,z*k));aimCam();
   const b=toSpot(px,py);if(a[0]>-90&&b[0]>-90&&cam.z>.3){const A=geo(...a),B=geo(...b);cam.lo+=A[0]-B[0];cam.la+=A[1]-B[1]}clampCam();aimCam();
-  if(cam.z<.2&&!space){quit();space=true;ui()}else if(cam.z>.24&&space){space=false;ui()}}; // entre les deux vues, le zoom est continu
-cv.onpointerdown=e=>{FOLLOW=null;if(RAIN)RAIN.own=true;cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1){moved=0;const[x,y]=toWorld(e.clientX,e.clientY);grab=!!ghost&&Math.abs(x-ghost.x)<2&&Math.abs(y-ghost.y)<2}else{moved=99;grab=false;span=0}};
+  if(cam.z<.2&&!space){quit();space=true;ui()}else if(cam.z>.24&&space&&!film()){space=false;quest=null;if(S.expo?.st){const[a,b]=[[0,0],[ici().lo,ici().la]].map(([u,v])=>Math.hypot(wrap(cam.lo-u),cam.la-v));VUE=b<a?1:0}ui()}}; // entre les deux vues, le zoom est continu
+cv.onpointerdown=e=>{FOLLOW=null;if(RAIN)RAIN.own=true;if(FETE)FETE.own=true;cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1){moved=0;const[x,y]=toWorld(e.clientX,e.clientY);grab=!!ghost&&Math.abs(x-ghost.x)<2&&Math.abs(y-ghost.y)<2}else{moved=99;grab=false;span=0}};
 cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];
   if(pt.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved<8&&!grab){pt.set(e.pointerId,[e.clientX,e.clientY]);return}
     if(grab){if(moved>8){const[x,y]=toWorld(e.clientX,e.clientY);if(inside(x,y)&&(x!==ghost.x||y!==ghost.y)){ghost.x=x;ghost.y=y;ui()}}}else{pan(dx,dy)}}
