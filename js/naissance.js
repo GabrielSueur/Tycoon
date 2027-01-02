@@ -16,10 +16,10 @@ function grow(dt){ // une fois par seconde : les enfants grandissent, la confian
   const d=dt/DAY.len;for(const f of S.folk)f.pram=0;
   for(const k of[...S.kids]){const was=k.age??=BIRTHS.child+k.id%4;k.age+=d;const past=v=>was<v&&k.age>=v;
     if(babe(k)){const f=pusher(k);if(f)f.pram=k.id;continue}
-    if(past(BIRTHS.baby)){k.act='look';k.w=2;toast(`${k.name} fait ses premiers pas !`)}
-    if(past(BIRTHS.child)&&k.first&&has('school')()[0])toast(`${k.name} entre à l’école !`);
+    if(past(BIRTHS.baby)){k.act='look';k.w=2;son('etape');toast(`${k.name} fait ses premiers pas !`)}
+    if(past(BIRTHS.child)&&k.first&&has('school')()[0]){son('etape');toast(`${k.name} entre à l’école !`)}
     if(k.age>=BIRTHS.adult&&F.home>S.pop&&!['exit','go','hush'].includes(k.act)){ // adulte : il lui faut une place pour vivre
-      S.kids=S.kids.filter(q=>q!==k);delete k.kid;k.m=.8;if(has('school')()[0])k.ed=1;S.folk.unshift(k);if(S.folk.length>CROWD){const i=S.folk.findLastIndex(f=>!f.first&&!f.pram&&!f.par);S.folk.splice(i<0?S.folk.length-1:i,1)}S.pop++;k.act='look';k.w=1;staff();toast(`${k.name} a grandi et cherche un métier.`)}}
+      S.kids=S.kids.filter(q=>q!==k);delete k.kid;k.m=.8;if(has('school')()[0])k.ed=1;S.folk.unshift(k);if(S.folk.length>CROWD){const i=S.folk.findLastIndex(f=>!f.first&&!f.pram&&!f.par);S.folk.splice(i<0?S.folk.length-1:i,1)}S.pop++;k.act='look';k.w=1;staff();son('etape');toast(`${k.name} a grandi et cherche un métier.`)}}
   if(BIRTH?.pram!=null){const f=S.folk.find(f=>f.id===BIRTH.pram);if(f)f.pram=-1}
   if(S.belly){if(parents().some(f=>!f)||!at(...S.belly.h))S.belly=null;return} // un parent est parti : une autre famille prendra le relais
   if(!serene())return;S.trust+=d;
@@ -42,14 +42,14 @@ function birth(dt){
   if(!S.belly&&!BIRTH)return;const q=S.clock%DAY.len;
   if(!BIRTH){const ph=S.belly.ph;
     if(!ph&&q>DAY.dusk&&q<DAY.dawn-12)homeward();
-    if(!ph&&q>DAY.night+3&&q<DAY.dawn-12){if(S.born)S.belly.ph=1;else if(calm()){S.belly.ph=1;BIRTH={k:'night',t:0};toast(`Une fenêtre s’allume chez ${both()}…`)}}
-    else if(ph&&q<70&&night()<.12){if(S.born){const k=hatch();if(calm())toast(`Bienvenue à ${k.name}, qui vient de naître !`)}else if(calm())dawn()}
+    if(!ph&&q>DAY.night+3&&q<DAY.dawn-12){if(S.born)S.belly.ph=1;else if(calm()){S.belly.ph=1;BIRTH={k:'night',t:0};son('fenetre');toast(`Une fenêtre s’allume chez ${both()}…`)}}
+    else if(ph&&q<70&&night()<.12){if(S.born){const k=hatch();if(calm()){son('bienvenue');toast(`Bienvenue à ${k.name}, qui vient de naître !`)}}else if(calm())dawn()}
     return}
   const was=BIRTH.t;BIRTH.t+=dt;const past=v=>was<v&&BIRTH.t>=v;
   if(BIRTH.k==='night'){if(mode||space||sel||pt.size)BIRTH.own=1;if(!BIRTH.own){glide(...S.belly.h.map(v=>v+.5),1-Math.exp(-dt*1.6));if(cam.z<1.9)cam.z+=(1.9-cam.z)*(1-Math.exp(-dt))}if(BIRTH.t>7)BIRTH=null;return}
   if(BIRTH.t<0){const l=parents();if(l.every(f=>f?.act==='hush')||BIRTH.t>-.2){BIRTH.t=0;for(const f of l)if(f?.act==='go'){[f.x,f.y]=f.pts.at(-1);arrive(f)}for(const f of l){if(f)f.dir=1}}return}
-  if(past(1.6)){quit();naming='bebe';return}
+  if(past(1.6)){quit();naming='bebe';son('berceuse');return}
   if(BIRTH.t>9){for(const f of all())if(BIRTH.ids.includes(f.id)&&(f.act==='hush'||f.act==='wave')){f.act='look';f.w=rnd(1,5)}BIRTH=null}}
-function baptize(){if(naming!=='bebe')return;const v=($('pbebe')?.value||'').trim().slice(0,14)||BIRTH.name,k=hatch(v,1),[x,y]=BIRTH.c;naming=false;BIRTH.pram=null;const f=pusher(k);f.pram=k.id;
+function baptize(){if(naming!=='bebe')return;const v=($('pbebe')?.value||'').trim().slice(0,14)||BIRTH.name,k=hatch(v,1),[x,y]=BIRTH.c;naming=false;son('bienvenue');BIRTH.pram=null;const f=pusher(k);f.pram=k.id;
   for(const q of all())if(BIRTH.ids.includes(q.id)&&!k.par.includes(q.id)&&q.act==='hush'){q.act='wave';q.w=6}
   for(let i=0;i<3;i++)SPROUT.push({x:Math.floor(x)+(i%2),y:Math.floor(y)+(i>1?1:0)});FX.push({m:`Bienvenue, ${v} !`,x:x-.5,y:y-.5,col:'#ffd76a',t:0});toast(`${v} est le premier enfant né sur ${S.name} !`)}

@@ -32,6 +32,7 @@ Tout est en français, y compris les réponses à l'utilisateur : simples, court
 - Animaux (`js/animaux.js`, `FAUNA` dans les réglages) : rien à gérer, seulement à regarder et à toucher. Arrivée répartie dans l'histoire : papillons avant les casques, oiseaux juste après, canards puis lapins pendant que l'herbe gagne, poissons et chevreuils après la pluie. Jamais deux espèces en même temps ; la caméra montre chacune une fois.
 - Pas de « souhaits » des habitants : trop de choses à gérer (refusé).
 - Un vaisseau en détresse sans réponse repart seul : il ne doit jamais bloquer l'histoire.
+- Sons (`js/son.js`) : fabriqués par le code, sans fichier audio, doux et accordés sur une même gamme. Plus un son revient souvent, plus il est faible ; les gains de fond (`FOND`) sont espacés. Toute nouvelle action a son son : une ligne dans `LISTE`, puis `son('nom', x, y)`. `sons.html` permet de tous les écouter. Réglages Bruitages et Musique dans la fiche de la base ou de la place.
 - Deux boutons à droite : `alert` passe d'un problème au suivant (`alerts()`), `boost` montre les bâtiments prêts à améliorer (`ready`), un appui sur la flèche lance le chantier (`launch`).
 - Quand la glace d'une foreuse a fondu (`worn`), elle tourne à moitié jusqu'à devenir une pompe (`b.pump`, réglages `PUMP`/`PUMPS`). Une pompe envoie l'eau droit dans la réserve : ni glace, ni stock, ni robot. Château d'eau et grenier agrandissent la réserve d'eau et de nourriture (`room(k)`).
 

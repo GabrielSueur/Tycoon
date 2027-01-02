@@ -40,7 +40,7 @@ function drive(dt){
       else if(o.k==='sand'){const b=at(o.hx,o.hy);o.n=b&&cargo(b)==='glass'?Math.max(1,Math.ceil(full(b)-b.s)):0}
       else{const b=at(o.x,o.y);o.n=b&&cargo(b)===o.res?Math.floor(b.q||0):0;if(o.n)b.q-=o.n}
       o.ph=2}}
-    else if((o.d-=v)<=0){if(o.n&&o.k==='sand'){const b=at(o.hx,o.hy);if(b&&cargo(b)==='glass')b.s+=o.n}else if(o.n){const k=stock(o.res);S[k]=Math.max(S[k],Math.min(room(k),S[k]+o.n));const f=FX.find(f=>f.res===o.res&&f.t<.7);if(f)f.n+=o.n;else FX.push({n:o.n,res:o.res,t:0});if(FX.length>8)FX.shift()}o.pts=null;o.n=0;o.w=.6}}}
+    else if((o.d-=v)<=0){if(o.n&&o.k==='sand'){const b=at(o.hx,o.hy);if(b&&cargo(b)==='glass')b.s+=o.n}else if(o.n){son(o.res,MID-.5,MID-.5);const k=stock(o.res);S[k]=Math.max(S[k],Math.min(room(k),S[k]+o.n));const f=FX.find(f=>f.res===o.res&&f.t<.7);if(f)f.n+=o.n;else FX.push({n:o.n,res:o.res,t:0});if(FX.length>8)FX.shift()}o.pts=null;o.n=0;o.w=.6}}}
 /* ventes : le stock baisse et l'argent rentre quand la caisse quitte le comptoir */
 let FLY=[];
 function ferry(dt){
@@ -48,7 +48,7 @@ function ferry(dt){
   if(S.landed)for(const b of S.b)if(B[b.t].sell&&linked(b)){b.c=(b.c??2)-dt;if(b.c<=0&&ready()>=CRATE.min&&!FLY.some(f=>!f.sold)){b.c=CRATE.every;FLY.push({x:b.x,y:b.y,t:0})}}
   for(const f of FLY){f.t+=dt;if(!f.sold&&f.t>=CRATE.pick){f.sold=true;let gain=0;f.n=0;
     if(at(f.x,f.y))for(const k of['metal','glass']){const n=Math.min(Math.floor(S.sale[k]),Math.max(0,Math.floor(S[k])));if(n>0){S.sale[k]-=n;S[k]-=n;f.n+=n;f[k]=n;gain+=n*TRADE[k].sell}}
-    if(gain){S.money+=gain;FX.push({m:`${['metal','glass'].filter(k=>f[k]).map(k=>`${f[k]} ${WORD[k]}`).join(' + ')} → ${f1(gain).slice(1)} €`,x:f.x,y:f.y,col:'#ffd76a',t:0})}}}
+    if(gain){S.money+=gain;son('vente',f.x,f.y);FX.push({m:`${['metal','glass'].filter(k=>f[k]).map(k=>`${f[k]} ${WORD[k]}`).join(' + ')} → ${f1(gain).slice(1)} €`,x:f.x,y:f.y,col:'#ffd76a',t:0})}}}
   FLY=FLY.filter(f=>f.t<CRATE.end)}
 const checks=()=>[[F.home>=CREW,`${CREW} places de logement`],[F.prod>=F.use,'Énergie suffisante'],[has('drill')()[0]>0,'Foreuse en marche'],[has('green')()[0]>0,'Serre en marche'],[S.water>=NEED.water,'','water',NEED.water],[S.food>=NEED.food,'','food',NEED.food]];
 const fare=()=>S.landed?Math.round(SHIP.cost*SHIP.grow**S.flights):0;
@@ -56,8 +56,8 @@ const boarding=()=>S.landed?[[F.home>=S.pop+CREW,`${CREW} places libres (${Math.
 const canFly=()=>!film()&&S.ship===null&&!S.bus&&boarding().every(c=>c[0]);
 function land(){const[dx,dy]=dock(); // les colons descendent un par un
   if(S.bus||S.era&&has('school')()[0]){const n=Math.min(S.bus?3:2,KIDS-S.kids.length);for(let i=0;i<n;i++)S.kids.push(Object.assign(person(),{kid:1,age:BIRTHS.child+.5+i,m:.9,act:'exit',k:S.bus?i:3.5+i*.4,w:(S.bus?.5:3.4)+i*.75,civ:0,x:dx+1.05,y:dy+1.45}))}
-  if(S.bus){S.bus=false;const l=S.kids.filter(f=>f.act==='exit');FOLLOW={ids:l.map(f=>f.id),t:9};return toast(`${l.map(f=>f.name).join(', ')} : les premiers élèves de l’école !`)}
+  if(S.bus){S.bus=false;const l=S.kids.filter(f=>f.act==='exit');FOLLOW={ids:l.map(f=>f.id),t:9};son('arrivee');return toast(`${l.map(f=>f.name).join(', ')} : les premiers élèves de l’école !`)}
   const crew=[];for(let k=0;k<CREW&&S.folk.length<CROWD;k++){const f=person();Object.assign(f,{act:'exit',k,w:.5+k*.75,civ:0,x:dx+1.05,y:dy+1.45});S.folk.push(f);crew.push(f)}
-  S.pop+=CREW;const first=!S.landed;S.landed=true;staff();
+  son('arrivee');S.pop+=CREW;const first=!S.landed;S.landed=true;staff();
   if(first&&crew.length){FOLLOW={ids:crew.map(f=>f.id),t:11};if(cam.z<1.7)cam.z=1.7}
   const n=crew.map(f=>f.name);toast(first?`Premiers pas sur ${S.name} ! Bienvenue à ${n.slice(0,-1).join(', ')} et ${n.at(-1)}.`:n.length?`Bienvenue à ${n.length>1?n.slice(0,-1).join(', ')+' et ':''}${n.at(-1)} !`:`${CREW} nouveaux colons arrivent.`)}

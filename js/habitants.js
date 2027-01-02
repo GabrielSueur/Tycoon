@@ -21,7 +21,7 @@ function settle(){ // accorde la liste des colons avec la population, les postes
     if(!f.j&&!f.ill){const b=jobs.find(b=>(seat.get(b)||0)<b.w);if(b){f.j=[b.x,b.y];f.slot=seat.get(b)||0;seat.set(b,f.slot+1);if(f.act==='look'||f.act==='in')f.w=Math.min(f.w,1)}}
     if(!f.h){const b=beds.find(b=>(bed.get(b)||0)<B.module.home[b.l]);if(b){f.h=[b.x,b.y];bed.set(b,(bed.get(b)||0)+1)}}}}
 const upset=()=>S.folk.length<S.pop||S.folk.some(f=>mood(f)<0); // seuls les malheureux partent
-function leave(){let f=null;if(S.folk.length===S.pop){const l=S.folk.filter(f=>!f.first&&!f.pram);f=(l.length?l:S.folk).reduce((a,b)=>(b.m??.5)<=(a.m??.5)?b:a);S.folk=S.folk.filter(q=>q!==f)}S.pop--;staff();return f?`Départ de ${f.name}`:'Un colon est parti'}
+function leave(){let f=null;if(S.folk.length===S.pop){const l=S.folk.filter(f=>!f.first&&!f.pram);f=(l.length?l:S.folk).reduce((a,b)=>(b.m??.5)<=(a.m??.5)?b:a);S.folk=S.folk.filter(q=>q!==f)}S.pop--;staff();son('depart');return f?`Départ de ${f.name}`:'Un colon est parti'}
 function goTo(f,x,y,next){ // marche jusqu'à un point en suivant les bords des cases, par les routes si possible
   const l=(f.id%3-1)*.06,m=(f.id%2-.5)*.08;f.next=next;f.d=0;f.pts=[[f.x,f.y],...steps(f.x,f.y,x,y).map(n=>[nx_(n)+l,ny_(n)+m]),[x,y]];f.act='go'}
 const TIME={hush:[99,99],party:[99,99],build:[99,99],work:[16,26],in:[5,9],look:[4,7],chat:[5,8],wave:[2.4,3.2]};
@@ -36,7 +36,7 @@ function spot(){const l=square();for(let i=0;i<40;i++){const x=rnd(.15,3.85),y=r
 const gala=l=>{for(const f of l){goTo(f,...spot(),'party')}};
 let FEAST=0; // la caméra rejoint la place quand elle ouvre
 function opening(){ // le village est né : tout le monde sort habillé et fait la fête sur la place
-  S.era=2;for(const f of all())if(f.act!=='exit')f.civ=1;if(!S.ev){S.ev={k:'party',t:0,x:BX+2,y:BY+1,sq:1};gala(all().filter(f=>!f.ill&&!babe(f)&&!['exit','hush','build'].includes(f.act)).slice(-28))}FEAST=5;toast(`${S.name} devient un village !`)} // la place, à l'heure où l'on s'y retrouve, tant qu'il y a de la place
+  S.era=2;for(const f of all())if(f.act!=='exit')f.civ=1;if(!S.ev){S.ev={k:'party',t:0,x:BX+2,y:BY+1,sq:1};gala(all().filter(f=>!f.ill&&!babe(f)&&!['exit','hush','build'].includes(f.act)).slice(-28))}FEAST=5;son('chapitre');toast(`${S.name} devient un village !`)} // la place, à l'heure où l'on s'y retrouve, tant qu'il y a de la place
 function gather(f,b){ // le soir : on flâne et on discute sur la place
   const on=p=>onSquare(p.x,p.y),p=!f.kid&&on(f)&&S.folk.find(p=>p!==f&&p.act==='look'&&p.w>2&&on(p)&&Math.hypot(p.x-f.x,p.y-f.y)<1);
   if(p&&Math.random()<.5){f.pal=p.id;return goTo(f,p.x+(p.x>b.x+2?-.24:.24),p.y,'chat')}
@@ -100,7 +100,7 @@ function play(dt){
   const was=SCENE.t;SCENE.t+=dt;if(SCENE.t<0){if(hero.act==='hush'||SCENE.t>-.2)SCENE.t=0;return}
   if(hero.act==='go'){[hero.x,hero.y]=hero.pts.at(-1);arrive(hero)}
   const past=v=>was<v&&SCENE.t>=v;hero.dir=1;
-  if(past(4.6))S.free=true;
+  if(past(2))son('casque');if(past(4.6))S.free=true;
   if(past(6))for(const f of team){if(f.act==='go')continue;f.act='wave';f.w=3.4}
   if(past(6.2))toast(`On respire sur ${S.name} !`);
   if(SCENE.t>9.4){for(const f of team)if(f.act==='hush'||f.act==='wave'){f.act='look';f.w=rnd(1,5)}SCENE=null}}
