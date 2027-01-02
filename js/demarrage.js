@@ -3,7 +3,7 @@
 let CAP=2;const size=()=>{W=innerWidth;H=innerHeight;DPR=Math.min(CAP,devicePixelRatio||1);SPR.clear();cv.width=W*DPR;cv.height=H*DPR};addEventListener('resize',size);
 function start(d){
   let old=d?.game;if(!old)try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
-  if(VITRINE&&!old?.name)old=vitrine(VITRINE);
+  if(VITRINE&&(!old?.name||/neuf/.test(location.search)))old=vitrine(VITRINE);
   if(old&&Array.isArray(old.b)&&old.name){recentre(old);oldPlaza(old);oldDrills(old);oldGoals(old);S={...fresh(old.seed),...old};if(typeof S.keep==='number')S.keep={metal:S.keep,glass:S.keep};if(!old.soil&&S.goal>8)S.goal++;if(old.era===undefined&&S.goal>20)S.goal=20;for(const f of S.folk)if(f.act==='hush'){f.act='look';f.w=1}} // l'objectif « batterie » s'est ajouté en 9e position
   else naming=true;
   VUE=0;if(S.expo?.st===0)S.expo.t=-1;if(S.tour!==null){S.tour=null;S.vu=1} // partie quittée pendant le vol
