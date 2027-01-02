@@ -11,7 +11,7 @@ const both=()=>parents().map(f=>f.name).join(' et ');
 function couple(){ // deux habitants du même logement, sans enfant, qui se sentent bien
   const l=S.folk.filter(f=>f.h&&!f.ill&&!f.pram&&mood(f)>=0&&!f.par&&f.act!=='exit');for(const pass of[1,0])for(const a of l){if(pass&&childrenOf(a).length)continue;const b=l.find(b=>b.id>a.id&&b.h[0]===a.h[0]&&b.h[1]===a.h[1]&&!(pass&&childrenOf(b).length));if(b)return{p:[a.id,b.id],h:a.h,ph:0}}return null}
 const serene=()=>S.free&&S.water>0&&S.food>0&&F.pw>=LIFE.run&&S.folk.length>1&&S.folk.filter(f=>mood(f)<0).length<S.folk.length/4;
-const calm=()=>!SCENE&&!RAIN&&!GROW&&!S.ev&&!S.bus&&S.ship===null&&!mode&&!space&&!naming;
+const calm=()=>!SCENE&&!RAIN&&!GROW&&!S.ev&&!S.bus&&S.ship===null&&!mode&&!space&&!naming&&!VUE&&!FETE;
 function grow(dt){ // une fois par seconde : les enfants grandissent, la confiance s'installe
   const d=dt/DAY.len;for(const f of S.folk)f.pram=0;
   for(const k of[...S.kids]){const was=k.age??=BIRTHS.child+k.id%4;k.age+=d;const past=v=>was<v&&k.age>=v;

@@ -47,7 +47,7 @@ const short=w=>w.startsWith('Pas encore');
 const people=()=>`<span>${ico('pop')} <b>${S.pop}/${F.home}</b></span><span>Enfants <b>${S.kids.length}</b></span><span>Au travail <b>${F.busy}/${F.jobs}</b></span>`;
 const settings=()=>`<button data-a="bruits">Bruitages : ${SON.pref.bruits?'oui':'non'}</button><button data-a="musique">Musique : ${SON.pref.musique?'oui':'non'}</button><button data-a="gent">Nom du peuple</button><button data-a="wipe" class="bad">${wipe?'Confirmer : tout effacer':'Nouvelle planète'}</button>`;
 /* grand message au milieu de l'écran à chaque début de chapitre ; le jeu continue de tourner derrière */
-const chapitre=()=>naming||PAGE||CHOIX||film()?0:S.rained&&!S.chap?2:!S.intro&&!S.chap&&!S.b.length?1:0;
+const chapitre=()=>naming||PAGE||CHOIX||film()?0:S.rained&&!S.chap?2:S.fete&&S.chap<2?3:!S.intro&&!S.chap&&!S.b.length?1:0;
 let titre=0; // chapitre affiché
 function annonce(){const n=chapitre();if(n===titre)return;titre=n;document.body.classList.toggle('titre',!!n);$('chap').hidden=!n;if(!n)return;
   const[nom,mot,sol]=CHAPITRES[n-1],bilan=n>1?[[S.pop,gents()],[S.kids.length,S.kids.length>1?'enfants':'enfant'],[(S.clock/DAY.len|0)+1,'jours']]:[];
@@ -55,6 +55,7 @@ function annonce(){const n=chapitre();if(n===titre)return;titre=n;document.body.
 function sheet(){
   if(film())return`<div class="acts"><button data-a="skip">Passer</button></div>`;
   if(CHOIX)return choixPartie();if(PAGE)return pageConnexion();
+  if(!naming&&(quest||S.expo?.st&&(VUE||space)))return ficheLieu();
   if(naming==='gent')return`<h2>Le nom du peuple</h2><p>Comment s'appelle un habitant ${esc(ofPlanet())} ? Le pluriel est ajouté tout seul.</p><input id="pgent" maxlength="16" value="${esc(gent())}" aria-label="Nom d'un habitant"><div class="acts"><button class="go" data-a="people">Valider</button></div>`;
   if(naming==='bebe')return`<h2>Un enfant est né !</h2><p>C’est le premier enfant né sur ${esc(S.name)}. Quel prénom lui donnez-vous ?</p><input id="pbebe" maxlength="14" value="${esc(BIRTH?.name||'')}" aria-label="Prénom du bébé"><div class="acts"><button class="go" data-a="baby">Valider</button></div>`;
   if(naming)return`<h2>Bienvenue sur votre planète</h2><p>Elle est morte et déserte. Vos robots vont la préparer pour les premiers colons. Comment s'appelle-t-elle ?</p><input id="pname" maxlength="16" value="Ocra" aria-label="Nom de la planète"><p>Et son peuple ?</p><input id="pgent" maxlength="16" value="${esc(demonym('Ocra'))}" aria-label="Nom d'un habitant"><div class="acts"><button class="go" data-a="name">Commencer</button></div>${boutonCompte()}`;
@@ -99,16 +100,16 @@ function ui(){
   if(fresh_){const m=$('res').firstElementChild;for(let z=16;z>12&&m.scrollWidth>m.clientWidth;)m.style.fontSize=--z+'px'} // jamais de débordement
   $('res').setAttribute('aria-expanded',more);
   const g=GOALS[S.goal];document.body.classList.toggle('film',film());$('goal').hidden=naming||space;$('ship').classList.toggle('ok',canFly());$('space').setAttribute('aria-pressed',space);const al=alerts().length;if(al>tocsin&&tocsin>=0)son('alerte');tocsin=al;const bl=$('bell').lastChild;bl.hidden=!al;put(bl,String(al));$('bell').classList.toggle('calm',!al);$('boost').classList.toggle('calm',!S.b.some(ready));$('boost').setAttribute('aria-pressed',mode==='boost');
-  if(g){const[a,b]=g[1]();html('goal',`<span>${g[0]}${b>1?` (${Math.min(a,b)}/${b})`:''}</span><b>${prize(g[2])}</b>`)}else html('goal',`<span>${S.goal>CHAP1?`La place du village est terminée !`:`Chapitre 1 terminé. ${esc(S.name)} est vivante !`}</span>`);
+  if(g){const[a,b]=g[1]();html('goal',`<span>${g[0]}${b>1?` (${Math.min(a,b)}/${b})`:''}</span><b>${prize(g[2])}</b>`)}else html('goal',`<span>${'La base d’exploration est installée !'}</span>`);
   if(html('sheet',sheet()))for(const el of document.querySelectorAll('canvas[data-t]'))thumb(el,el.dataset.t);
   live();annonce();
 }
 const save=()=>{if(naming)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const quit=()=>{space=false;mode=null;ghost=null;ra=null;path=null;sel=null;wipe=false};
+const quit=()=>{space=false;quest=null;mode=null;ghost=null;ra=null;path=null;sel=null;wipe=false};
 function startPlace(t){if(t==='plaza')return ACT.centre();quit();GP={};mode='place';const[x0,y0]=toWorld(W/2,midY);let best=[Math.max(0,Math.min(N-1,x0)),Math.max(0,Math.min(N-1,y0))],bd=1e9;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const w=why(t,x,y);if(w&&!w.startsWith('Pas encore'))continue;const d=Math.hypot(x-x0,y-y0);if(d<bd){bd=d;best=[x,y]}}
   ghost={t,x:best[0],y:best[1]};const[w,d]=dim(t);if(bd>4||w>1)look(best[0]+(w-1)/2,best[1]+(d-1)/2)}
-const look=(x,y)=>{[cam.lo,cam.la]=geo(x+.5,y+.5)};
+const look=(x,y)=>{VUE=0;[cam.lo,cam.la]=geo(x+.5,y+.5)};
 const times=(c,n)=>({metal:c.metal*n,glass:c.glass*n});
 const ACT={
  people(){S.gent=$('pgent').value.trim();naming=false},
@@ -121,7 +122,7 @@ const ACT={
  link(){const p=linkPath(sel);if(!p)return;const n=linkCost(sel,p);FX.length>9&&FX.shift();const c={metal:n,wood:planks(p)};if(!can(c))return son('non'),toast(`Pas assez de ${S.metal<n?'métal':'bois'} pour le relier.`);pay(c);son('route');FX.push({m:`Route : −${n} métal`,x:sel.x,y:sel.y,col:'#ffc2b3',t:0});sel.on=true;pave(p);const shop=sel.t==='shop'&&S.keep.metal<0&&S.keep.glass<0;staff();quit();toast(shop?'Touchez le comptoir pour commencer à vendre.':'Relié !')},
  up(){launch(sel)},pump(){launch(sel)},
  alert(){if(naming||PAGE||CHOIX)return;const l=alerts();if(!l.length)return toast('Tout va bien.');const i=(l.findIndex(a=>a.k===rung)+1)%l.length,a=l[i];rung=a.k;quit();FOLLOW=null;sel=a.k==='wreck'?{wreck:1,x:a.b.x,y:a.b.y}:a.b;look(...a.k==='wreck'?[a.b.x,a.b.y]:heart(a.b));if(cam.z<1)cam.z=1.2;toast(`Alerte ${i+1}/${l.length} : ${a.m}.`)},
- boost(){if(naming||PAGE||CHOIX)return;const on=mode!=='boost';quit();if(on)mode='boost'},
+ boost(){if(naming||PAGE||CHOIX)return;const on=mode!=='boost';quit();chezSoi();if(on)mode='boost'},
  pumps(){const l=S.b.filter(b=>worn(b)&&!b.site&&linked(b)),p=times(PUMP,l.length);if(!l.length||!can(p))return;pay(p);son('chantier');for(const b of l)b.site={t:0,d:PUMPS.time,pump:1};quit();toast(`${l.length} pompes en chantier.`)},
  raze(){son('demolir');const q=refund(sel);for(const k of PAYS)S[k]+=q[k];if(cargo(sel))S[stock(cargo(sel))]+=Math.floor(sel.q||0);S.b=S.b.filter(b=>b!==sel);staff();quit()},
  unlay(){son('demolir');const k=S.paths.filter(g=>path.includes(g)).length;S.paths=S.paths.filter(g=>!path.includes(g));S.metal+=k*ROAD/2;relink();staff();ra=null;path=null},
@@ -130,22 +131,26 @@ const ACT={
  square(){if(plaza()||!has('port')()[0]||!can(B.plaza)||S.ship!==null||yard())return;pay(B.plaza);son('chantier');const b={t:'plaza',x:BX,y:BY,l:0,on:true,site:{t:0,d:SQUARE_T[0]}};S.b.push(b);quit();gang(b);FEAST=3;toast('La base se replie, la place du village prend sa place !')},
  noroad(){son('demolir');S.paths=S.paths.filter(k=>k!==sel.s);S.metal+=ROAD/2;relink();staff();quit()},
  bruits(){SON.regle('bruits')},musique(){SON.regle('musique')},
- space(){const v=!space;quit();space=v},
- ship(){quit();sel={ship:1}},
+ space(){if(film())return;const v=!space;quit();space=v},
+ ship(){quit();chezSoi();sel={ship:1}},
  host(){const e=S.ev;if(e?.k!=='wreck'||e.go||F.home<S.pop+CREW)return;const c=[];for(let k=0;k<CREW&&S.folk.length<CROWD;k++){const f=person();f.civ=0;f.x=e.x+.5;f.y=e.y+.6;S.folk.push(f);c.push(f)}S.pop+=CREW;staff();son('arrivee');c.forEach((f,i)=>goTo(f,e.x+.1+i*.28,e.y+1.15+(i%2)*.15,'wave'));e.go=.01;e.how='host';quit();toast(`Bienvenue à ${c.map(f=>f.name).join(', ')||'quatre colons'} !`)},
  mend(){const e=S.ev;if(e?.k!=='wreck'||e.go||S.metal<EVENTS.fix)return;S.metal-=EVENTS.fix;son('niveau');S.debt={t:120,n:thanks()};e.go=.01;e.how='mend';quit();toast('Navette réparée. Bon voyage !')},
- skip(){if(!film())return;S.rained=true;for(const f of all())if(f.act==='hush'){f.act='look';f.w=1}if(RAIN.skip&&RAIN.t<10)S.clock+=RAIN.skip*Math.min(1,(10-RAIN.t)/8);RAIN.t=RAINT.card-.05},
- on(){if(S.rained&&!S.chap){S.chap=1;quit();widen()}else S.intro=1},
+ skip(){if(!film())return;if(FETE){FETE.t=Math.max(FETE.t,FETE_T.fin-.05);return}if(S.expo?.st===0){S.expo.t=Math.max(S.expo.t,VOL.fin-.05);return}S.rained=true;for(const f of all())if(f.act==='hush'){f.act='look';f.w=1}if(RAIN.skip&&RAIN.t<10)S.clock+=RAIN.skip*Math.min(1,(10-RAIN.t)/8);RAIN.t=RAINT.card-.05},
+ on(){if(S.rained&&!S.chap){S.chap=1;quit();widen()}else if(S.fete&&S.chap<2){S.chap=2;ACT.explore()}else S.intro=1},
+ explore(){const e=S.expo;if(e?.st)return plonge(1);if(S.chap>1&&!e){quit();VUE=0;space=true;quest={k:''}}},
+ partir(){const k=quest?.k;if(!k||S.expo||!can(EXPO.cost)||S.ship!==null||S.bus)return;pay(EXPO.cost);quit();VUE=0;S.expo={k,st:0,t:0};S.ship=DOCK.go-3.2;look(dock()[0]+.5,dock()[1]-.5);cam.z=1.3;toast(`En route vers ${LIEUX[k].vers} !`)},
+ installer(){const e=S.expo;if(e?.st!==1||refus(e.x,e.y))return;e.st=2;e.t=0;son('navette')},
+ village(){plonge(0)},lieu(){if(S.expo?.st)plonge(1)},
  fly(){if(!canFly())return;if(S.landed){S.money-=fare();S.flights++}S.ship=0;son('navette');quit();look(dock()[0]+.5,dock()[1]-.5);toast('Navette en approche !')},
- wipe(){if(!wipe){wipe=true;return}quit();S=fresh(Math.random()*1e9|0);FX=[];COINS=[];FLY=[];FOLLOW=null;SCENE=null;BIRTH=null;ZOO=[];RAIN=null;SPROUT=[];gacc=0;relink();makeMap();naming=true;look(MID-.5,MID-.5)}};
+ wipe(){if(!wipe){wipe=true;return}quit();S=fresh(Math.random()*1e9|0);FX=[];COINS=[];FLY=[];FOLLOW=null;SCENE=null;BIRTH=null;FETE=null;VUE=0;ZOO=[];RAIN=null;SPROUT=[];gacc=0;relink();makeMap();naming=true;look(MID-.5,MID-.5)}};
 addEventListener('pointerdown',e=>{hold=!!e.target.closest?.('button')},true);for(const n of['pointerup','pointercancel'])addEventListener(n,()=>setTimeout(()=>hold=false,80),true);
 document.addEventListener('touchstart',()=>{},{passive:true}); // active l'effet d'appui sur iPhone
 document.addEventListener('click',e=>{hold=false;const b=e.target.closest('button');if(!b)return;const d=b.dataset,joues=SON.nombre();
-  if(b.id==='res')more=!more;else if(d.fam)fam=d.fam;else if(b.id==='goal'){const a=GOALS[S.goal]?.[3];if(a)ACT[a]()}else if(d.buy){const v=buyCost(d.buy),ok=S.money>=v;if(ok){S.money-=v;S[d.buy]+=20;S.mk[d.buy]++}son(ok?'achat':'non');const now=deal={k:d.buy,ok};setTimeout(()=>{if(deal===now){deal=null;ui()}},700)}else if(d.keep)S.keep[d.keep]=KEEP[(KEEP.indexOf(S.keep[d.keep])+1)%4];else if(d.build)startPlace(d.build);else if(d.a)ACT[d.a]();else return;
+  if(b.id==='res')more=!more;else if(d.fam)fam=d.fam;else if(b.id==='goal'){const a=GOALS[S.goal]?.[3];if(a)ACT[a]()}else if(d.buy){const v=buyCost(d.buy),ok=S.money>=v;if(ok){S.money-=v;S[d.buy]+=20;S.mk[d.buy]++}son(ok?'achat':'non');const now=deal={k:d.buy,ok};setTimeout(()=>{if(deal===now){deal=null;ui()}},700)}else if(d.keep)S.keep[d.keep]=KEEP[(KEEP.indexOf(S.keep[d.keep])+1)%4];else if(d.build)startPlace(d.build);else if(d.lieu)quest={k:d.lieu};else if(d.a)ACT[d.a]();else return;
   if(SON.nombre()===joues)son('clic'); // un bouton sans son à lui fait un petit « toc »
   ui();save()});
 const roadAt=(px,py)=>{const[u,v]=toSpot(px,py),x=Math.floor(u),y=Math.floor(v),i=u-x,j=v-y;return[[j,seg(node(x,y),node(x+1,y))],[1-j,seg(node(x,y+1),node(x+1,y+1))],[i,seg(node(x,y),node(x,y+1))],[1-i,seg(node(x+1,y),node(x+1,y+1))]].filter(q=>q[0]<.22&&R.has(q[1])).sort((a,b)=>a[0]-b[0])[0]?.[1]};
-function tap(px,py){if(naming||PAGE||space||film())return;const[x,y]=toWorld(px,py);if(!inside(x,y)&&!isBase(x,y)){if(!mode)quit();return ui()}
+function tap(px,py){if(naming||PAGE||film())return;if(space)return toucheGlobe(px,py);if(VUE)return toucheLieu(px,py);const[x,y]=toWorld(px,py);if(!inside(x,y)&&!isBase(x,y)){if(!mode)quit();return ui()}
   if(mode==='place'){const o=dim(ghost.t)[0]>1?1:0;ghost.x=x-o;ghost.y=y-o}
   else if(mode==='road'){const n=toSpot(px,py).map(v=>Math.max(0,Math.min(N,Math.round(v))));let k=node(...n);if(core(...n))k=node(n[0],py<P(n[0],n[1])[1]*cam.z+CY?BY:BY+2);if(!onMap(nx_(k),ny_(k)))return ui();if(ra===null||path){ra=k;path=null}else if(k!==ra){rb=k;path=segs(way([[ra,0]],n=>n===k?0:undefined,paved)||[])}}
   else if(mode==='boost'){const far=b=>{const[u,v]=heart(b),[a,o]=P(u+.5,v+.5,48);return Math.hypot(a*cam.z+W/2-px,o*cam.z+CY-py)},b=S.b.filter(b=>ready(b)&&far(b)<Math.max(26,20*cam.z)).sort((a,b)=>far(a)-far(b))[0]||at(x,y);if(b)boostAt(b)}

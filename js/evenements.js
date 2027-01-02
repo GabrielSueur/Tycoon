@@ -13,7 +13,7 @@ const HAPPEN={
 function happen(dt){
   if(S.debt&&(S.debt.t-=dt)<=0){S.money+=S.debt.n;FX.push({m:`+${f0(S.debt.n)} €`,x:BX+.5,y:BY+.5,col:'#ffd76a',t:0});son('merci');toast(`Les voyageurs réparés vous remercient : +${f0(S.debt.n)} €`);S.debt=null}
   const e=S.ev;if(e){
-    if(e.k==='wreck'){const w=e.t;e.t+=dt;if(w<4&&e.t>=4){son('detresse');toast('Un vaisseau en détresse s’est posé. Touchez-le.');if(!mode&&!sel&&!SCENE)look(e.x,e.y)}
+    if(e.k==='wreck'){const w=e.t;e.t+=dt;if(w<4&&e.t>=4){son('detresse');toast('Un vaisseau en détresse s’est posé. Touchez-le.');if(!mode&&!sel&&!SCENE&&!VUE)look(e.x,e.y)}
       if(!e.go&&w<EVENTS.wait&&e.t>=EVENTS.wait){e.go=.01;e.how='mend';if(sel?.wreck)quit();toast('Les voyageurs ont réparé seuls et reprennent leur route.')} // personne ne répond : l'histoire continue
     if(e.go&&(e.go+=dt)>5)done();return}
     const w=e.t;e.t+=dt;if(e.k==='meteor')for(const m of e.l)if(w<m.t&&e.t>=m.t&&!block(m.x,m.y)){S.loot.push({x:m.x,y:m.y,n:m.n});son('meteore',m.x,m.y)}

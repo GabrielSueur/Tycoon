@@ -64,6 +64,9 @@ const SON=(()=>{
    bienvenue:['Bienvenue au bébé',2,(o,t)=>{suite(o,t,[5,7,8,10,12],.1,verre,.05,1.3);for(const i of[0,2,3])onde(o,t+.45,nt(i),.045,2,{a:.1,w:'triangle'})},'Habitants'],
    fete:['Une fête commence',2,(o,t)=>{[5,5,7,8,7,5,8,10].forEach((i,k)=>bois(o,t+k*.17,nt(i),.075,.35));for(let k=0;k<4;k++)sourd(o,t+k*.34,.07,110)},'Habitants'],
    // moments et événements
+   bal:['L’orchestre du village',3,(o,t)=>{const p=.21;[5,7,8,7,5,7,10,8,7,5,3,5,7,8,7,5,4,5,7,10,8,7,5,8,10,8,7,5,3,5,2,5].forEach((i,k)=>{if(k%8!==5)bois(o,t+k*p,nt(i),.05,.32)});for(let k=0;k<32;k+=2){sourd(o,t+k*p,k%4?.022:.045,120);if(k%4)souffle(o,t+k*p,1900,.014,.05,{a:.004})}for(const[k,l]of[[0,[0,2,3]],[8,[-2,0,3]],[16,[1,3,4]],[24,[0,2,3]]])for(const i of l)onde(o,t+k*p,nt(i),.016,1.5,{a:.05,w:'triangle'})},'Moments'],
+   feu:['Feu d’artifice',.3,(o,t)=>{onde(o,t,420,.014,.5,{a:.2,f2:1150,ft:.5});sourd(o,t+.55,.06,85);souffle(o,t+.56,900,.04,.5,{a:.01,f2:350});for(let i=0;i<7;i++)souffle(o,t+.75+i*.09+R(0,.05),R(1800,3000),.011,.03,{a:.003})},'Moments'],
+   lueur:['La lumière au loin',2,(o,t)=>{[4,7,9,12].forEach((i,k)=>onde(o,t+k*.5,nt(i),.032,3,{a:.5}));verre(o,t+2.1,nt(14),.025,2)},'Moments'],
    navette:['La navette arrive',2,(o,t)=>{reacteur(o,t,3.4,420,170,.09);sourd(o,t+4,.09,120);souffle(o,t+4.1,1600,.03,.7,{a:.05,f2:700})},'Moments'],
    envol:['La navette repart',2,(o,t)=>{souffle(o,t,1400,.025,.5,{a:.1,f2:700});reacteur(o,t+.2,2.6,170,480,.09)},'Moments'],
    meteore:['Météorite qui tombe',.3,(o,t)=>{onde(o,t,1250,.022,.5,{a:.12,f2:300,ft:.5});sourd(o,t+.52,.085,110);for(let i=0;i<4;i++)souffle(o,t+.56+i*.06,R(600,1200),.02,.05,{a:.003})},'Moments'],
@@ -80,7 +83,7 @@ const SON=(()=>{
    poisson:['Poisson',.5,(o,t)=>{souffle(o,t,1700,.05,.28,{a:.012,f2:500,q:.7});for(const[d,f]of[[.12,420],[.24,600],[.33,510]])goutte(o,t+d,f,.035)},'Animaux'],
    cerf:['Chevreuil',.8,(o,t)=>{voix(o,t,150,.06,.35,215,[480,900]);voix(o,t+.38,215,.055,.55,140,[480,900])},'Animaux'],
    grillon:['Grillons',.5,(o,t)=>{for(let i=0;i<3;i++)onde(o,t+i*.09,2900,.005,.045,{a:.015})},'Animaux']};
-  const FORCE={chantier:.8,pose:.7,objectif:.5,etape:.7,berceuse:.7,bienvenue:.5,fete:.6,aurore:.8,chapitre:.55}; // les plus forts, baissés
+  const FORCE={chantier:.8,pose:.7,objectif:.5,etape:.7,berceuse:.7,bienvenue:.5,fete:.6,bal:.8,aurore:.8,chapitre:.55}; // les plus forts, baissés
   const der={},las={},FOND=new Set(['metal','glass','ice','wood','eau','vente','marteau']);let compte_=0,fond=-99; // FOND : sons qui reviennent sans cesse, jamais à moins de 2,5 s les uns des autres
   function place(x,y){ // volume et côté selon l'endroit à l'écran
     if(x===undefined||typeof cam==='undefined')return[1,0];if(space)return[0,0];const[a,b]=P(x+.5,y+.5),u=a*cam.z+W/2,v=b*cam.z+CY,h=Math.max(0,-u,u-W)/W+Math.max(0,-v,v-H)/H;
