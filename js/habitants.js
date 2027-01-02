@@ -4,7 +4,7 @@ const NAMES='Léa Noé Mila Sacha Inès Hugo Zoé Malik Jade Théo Lina Oscar Ay
 const SUITS=['#e9c3b8','#b9d0e0','#cdc3de','#ead9b0','#e3c4d0','#bcd8cb'],TALL=.86; // combinaisons pâles, taille des colons
 const SKINS=['#f0cdb0','#dba882','#b27b56','#7d5440'],HAIR=['#4a3630','#8a6448','#2b2528','#b9966a','#6d4a3c'];
 let RAIN=null; // la pluie : {t} pour la grande scène, {soft} pour les averses d'après
-const film=()=>!!RAIN&&!RAIN.soft&&RAIN.t<RAINT.card||!!FETE||S.expo?.st===0;
+const film=()=>!!RAIN&&!RAIN.soft&&RAIN.t<RAINT.card||!!FETE||S.expo?.st===0||S.tour!==null;
 const RAINT={wide:3,close:10,drop:12.4,pour:14,wave:15,calm:33,card:44,end:56}; // moments de la scène (s)
 let SCENE=null; // la scène du premier souffle
 let FOLLOW=null;const rnd=(a,b)=>a+Math.random()*(b-a);

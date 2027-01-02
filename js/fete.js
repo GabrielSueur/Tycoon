@@ -1,7 +1,7 @@
 // La grande fête du village : fin du chapitre 2
-/* un soir, quand le marché est ouvert : tout le monde danse sur la place, lanternes, feu d'artifice, puis une lumière s'allume au loin */
+/* un soir, quand le marché est ouvert : tout le monde danse sur la place, avec lanternes et feu d'artifice */
 let FETE=null; // la scène en cours : {t, skip : secondes à sauter pour arriver à la nuit, band : musiciens, tirs}
-const FETE_T={lamp:8,feux:13,calme:27,large:30,lueur:34,fin:41};
+const FETE_T={lamp:8,feux:13,calme:27,fin:30};
 const festive=()=>square()>2&&!plaza().site&&!S.fete&&!!S.chap;
 const TABLES=[[2.98,1.42],[3.1,1.06]];
 function revel(dt){
@@ -15,9 +15,6 @@ function revel(dt){
   if(t>1&&t<9)S.clock+=dt*FETE.skip/8;
   for(const v of[3.2,11.5,19.8])if(past(v))son('bal');
   if(t>T.feux&&t<T.calme&&t>T.feux+FETE.n*.6){FETE.n++;son('feu')}
-  if(past(T.large)){space=true;ui()}
-  if(past(T.lueur)){son('lueur');toast('Là-bas… une lumière !')}
-  if(t>=T.fin){FETE=null;S.fete=1;space=true;if(S.ev?.k==='party')done();save();ui();return}
+  if(t>=T.fin){FETE=null;S.fete=1;if(S.ev?.k==='party')done();save();ui();return}
   const k=v=>1-Math.exp(-dt*v);
-  if(t<T.large){if(!FETE.own){glide(BX+2,BY+1,k(1.6));cam.z*=((t<T.feux?1.55:1.1)/cam.z)**k(1)}}
-  else if(t>T.large+1.5){cam.lo+=wrap(LX.lueur.lo+.62-cam.lo)*k(1.1);cam.la+=(LX.lueur.la*.5-cam.la)*k(1.1)}}
+  if(!FETE.own){glide(BX+2,BY+1,k(1.6));cam.z*=((t<T.feux?1.55:1.1)/cam.z)**k(1)}}
