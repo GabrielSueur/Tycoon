@@ -114,7 +114,7 @@ const CHAPITRES=[
  ['Une planète morte',()=>`Rendez ${S.name} vivante, jusqu’à sa première pluie.`,'#d9734a'],
  ['Le village',()=>`La pluie est tombée. ${S.name} vit par elle-même, et la forêt pousse.`,'#5faa4c'],
  ['L’exploration',()=>`Le village est prêt à voyager. Partez découvrir ${S.name}.`,'#4f9ec4']];
-const EXPO={tour:{metal:150,glass:100,money:2500},cost:{metal:250,glass:200,wood:200,money:4000},time:14}; // expédition : prix du premier vol, prix du vaisseau et de son matériel, installation de la base (s)
+const EXPO={tour:{metal:400,glass:400,money:10000},cost:{metal:600,glass:600,wood:600,money:20000},time:14}; // expédition, un gros investissement (un village gagne environ 800 € par minute ; 600 demande un comptoir agrandi) : prix du premier vol, prix du vaisseau et de son matériel, installation de la base (s)
 /* lieux à explorer : richesse, phrase, petite image */
 const LIEUX={
  mer:{name:'Bord de mer',bien:'Poisson',vers:'le bord de mer',mot:'Une grande plage, des palmiers et une eau pleine de poissons.',img:'<path d="M0 20q6-4 12 0t12 0 12 0 12 0v12H0z" fill="#4fa3cc"/><path d="M0 20Q14 12 26 20H0z" fill="#ecd9a0"/><path d="M14 17q-1-7 2-11" stroke="#a9794d" stroke-width="2" fill="none"/><path d="M16 6q-7-4-10 2 6-2 10-2 6-3 10 3-5-3-10-3z" fill="#4c9150"/>'},
