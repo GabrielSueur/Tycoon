@@ -33,7 +33,7 @@ const glide=(x,y,k)=>{const[a,b]=geo(x,y);cam.lo+=wrap(a-cam.lo)*k;cam.la+=(b-ca
 /* voyage entre le sol et l'espace : suit le bouton, la caméra rejoint la vue demandée */
 let TRAVEL=false;
 function travel(dt){if(space?cam.z>.24:cam.z<.2)TRAVEL=true;if(TRAVEL){const z=space?ZF:Math.min(1.5,Math.max(1.05,W/360)),k=1-Math.exp(-dt*2.6);cam.z*=(z/cam.z)**k;if(!space)glide(...vise(),k);else if(!film()&&!quest?.k)cam.la*=1-k;if(Math.abs(Math.log(z/cam.z))<.03)TRAVEL=false;clampCam()}
-  else if(space&&!pt.size&&!film()&&!quest?.k&&!(S.fete&&S.chap<2))cam.lo=wrap(cam.lo-dt*(quest?.1:.025));
+  else if(space&&!pt.size&&!film()&&!quest?.k)cam.lo=wrap(cam.lo-dt*(quest?.1:.025));
   if(quest?.k&&!pt.size){const q=LX[quest.k],k=1-Math.exp(-dt*3.5);cam.lo+=wrap(q.lo-cam.lo)*k;cam.la+=(q.la*.7-cam.la)*k}}
 /* position d'un objet posé au sol : où, et comment il penche */
 function stand(x,y,s=1){const h=s/2,[lo,la]=geo(x+h,y+h),d=lo-VW.lo,cl=Math.cos(la),X=cl*Math.sin(d),z=cl*Math.cos(d),Y=Math.sin(la)*VW.c+z*VW.s;PZ=z*VW.c-Math.sin(la)*VW.s;

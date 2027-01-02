@@ -6,9 +6,9 @@ function start(d){
   if(VITRINE&&!old?.name)old=vitrine(VITRINE);
   if(old&&Array.isArray(old.b)&&old.name){recentre(old);oldPlaza(old);oldDrills(old);oldGoals(old);S={...fresh(old.seed),...old};if(typeof S.keep==='number')S.keep={metal:S.keep,glass:S.keep};if(!old.soil&&S.goal>8)S.goal++;if(old.era===undefined&&S.goal>20)S.goal=20;for(const f of S.folk)if(f.act==='hush'){f.act='look';f.w=1}} // l'objectif « batterie » s'est ajouté en 9e position
   else naming=true;
-  VUE=0;if(S.expo?.st===0)S.expo.t=-1; // partie quittée pendant le vol
+  VUE=0;if(S.expo?.st===0)S.expo.t=-1;if(S.tour!==null){S.tour=null;S.vu=1} // partie quittée pendant le vol
   RAY=RAYS[S.wide?1:0];
-  relink();if(S.roads){reroad(S.roads);delete S.roads}staff();makeMap();size();look(MID-.5,MID-.5);cam.z=Math.min(1.5,Math.max(1.05,W/360));if(S.rained&&!S.chap){RAIN={x:0,y:0,dt:0};wetAll(99);RAIN=null;survey()}F=flow();if(S.chap&&!S.wide)widen();if(S.expo?.t===-1)terre();if(S.fete&&S.chap<2)space=true;ui();midY=mid();aimCam();
+  relink();if(S.roads){reroad(S.roads);delete S.roads}staff();makeMap();size();look(MID-.5,MID-.5);cam.z=Math.min(1.5,Math.max(1.05,W/360));if(S.rained&&!S.chap){RAIN={x:0,y:0,dt:0};wetAll(99);RAIN=null;survey()}F=flow();if(S.chap&&!S.wide)widen();if(S.expo?.t===-1)terre();ui();midY=mid();aimCam();
   if(!naming)toast(`${S.name} vous attendait.`);
   let t0=performance.now(),acc=0,anim=0,since=0,slow=.016,tuned=performance.now(),before=0,tries=0;
   const loop=now=>{const dt=Math.min(.25,(now-t0)/1000);t0=now;speed=naming||PAGE||CHOIX?0:1; // pas de pause : seuls un nom à écrire ou la connexion arrêtent le temps
